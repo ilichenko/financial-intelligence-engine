@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="name">
+  <title id="name">Financial Intelligence Engine</title>
+  <path id="spine" fill="#3453db" d="M24 240V104A88 88 0 0 1 112 16H240A64 64 0 0 1 176 80H112A24 24 0 0 0 88 104V176A64 64 0 0 1 24 240Z"/>
+  <path id="fold" fill="#7455dc" d="M112 184V144A40 40 0 0 1 152 104H216A56 56 0 0 1 160 160H136A24 24 0 0 0 112 184Z"/>
+</svg>

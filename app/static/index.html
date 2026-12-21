@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research · Financial Intelligence Engine</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script defer src="/static/workspace.js"></script>
+  <script defer src="/static/import.js"></script>
+  <script defer src="/static/research.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#research">Skip to main content</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h.1M12 12h.1M19 12h.1"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12 12.5 12 13 12 14m0 3h.01"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M19 5v6a4 4 0 0 1-4 4H4m5-5-5 5 5 5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 18 9 11l4 4 8-10m-7 0h7v7"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20V9h3v11zm7 0V4h3v16zm7 0v-7h3v7z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2c3 2 6 3 9 3 0 10-3 14-9 17-6-3-9-7-9-17 3 0 6-1 9-3zm0 6v5m0 3h.01"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4M7 12l-2 2a4 4 0 0 0 6 6l3-3m3-5 2-2a4 4 0 0 0-6-6l-3 3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <aside id="library" aria-labelledby="library-title">
+    <div class="brand">
+      <img src="/static/logo.svg" width="40" height="40" alt="">
+      <span>Financial Intelligence<br>Engine</span>
+      <button class="icon-only mobile" id="close-library" aria-label="Close library" data-icon="x"></button>
+    </div>
+    <button class="primary" data-add data-icon="plus">Add reports</button>
+    <div class="library-label"><h2 id="library-title">Report library</h2><span id="report-count"></span></div>
+    <label class="filter" data-icon="search"><input id="filter" type="search" aria-label="Search reports" placeholder="Search reports"></label>
+    <button class="plain" id="open-run" type="button">Open saved research</button>
+    <input type="file" id="run-file" hidden accept=".json,application/json">
+    <div id="library-status" role="status"></div>
+    <div id="uploaded-reports" aria-busy="true">Loading reports…</div>
+    <footer><button id="guide" data-icon="book">Guide &amp; privacy</button><button class="mobile primary" id="done">Done</button></footer>
+  </aside>
+  <div id="scrim" hidden></div>
+  <main id="research" tabindex="-1">
+    <header>
+      <button id="toggle-library" class="icon-only" data-icon="panel" aria-label="Toggle report library" aria-controls="library"><span class="mobile">Reports</span></button>
+      <span class="workspace-title">Research</span>
+      <fieldset class="modes">
+        <legend class="sr">Research mode</legend>
+        <label><input id="single-mode" name="research-mode" type="radio" value="single" checked><span data-icon="file">One report</span></label>
+        <label><input id="compare-mode" name="research-mode" type="radio" value="compare"><span data-icon="compare">Compare</span></label>
+      </fieldset>
+      <button id="theme-toggle" class="icon-only" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+        <svg class="ico theme-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/></svg>
+        <svg class="ico theme-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      <button id="help" class="icon-only" aria-label="How research works" data-icon="help"></button>
+    </header>
+    <div class="workspace">
+      <div id="intro">
+        <svg id="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
+          <use href="/static/logo.svg#spine"/>
+          <use href="/static/logo.svg#fold"/>
+        </svg>
+        <h1 id="welcome">Ask your reports</h1>
+        <p id="subtitle">Get answers you can check against the original pages.</p>
+      </div>
+      <div id="start" hidden>
+        <button class="drop" data-add data-drop data-icon="upload"><strong>Drop annual reports here or <u>browse files</u></strong><span>Up to 5 text-based PDFs · 20 MB each</span></button>
+        <button class="plain" id="find-reports">Find SEC filings or import a PDF link</button>
+      </div>
+      <form id="research-form" hidden>
+        <div class="composer">
+          <label class="sr" for="question">Ask a question about the selected reports</label>
+          <textarea id="question" minlength="3" maxlength="1000" required rows="2" placeholder="Ask a question about this report…"></textarea>
+          <div class="controls">
+            <button type="button" class="scope" id="scope" data-icon="file"><span></span><svg class="ico"><use href="#i-down"/></svg></button>
+            <button class="primary" id="ask-button" type="submit" disabled>Ask<svg class="ico"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+        <p id="scope-note" role="status"></p>
+        <div id="suggestions">
+          <h2>Suggested questions</h2>
+          <button type="button" data-icon="chart" data-single="How has profitability changed?" data-compare="How has profitability changed in each report?"><span class="suggestion-text">How has profitability changed?</span></button>
+          <button type="button" data-icon="bars" data-single="Which costs increased most?" data-compare="Which costs increased most in each report?"><span class="suggestion-text">Which costs increased most?</span></button>
+          <button type="button" data-icon="shield" data-single="Which risks does the report name?" data-compare="Which risks are shared or differ across these reports?"><span class="suggestion-text">Which risks does the report name?</span></button>
+          <button type="button" data-icon="chart" data-single="What were total net sales in the latest reported fiscal year?" data-compare="What net sales does each report disclose for its latest fiscal year?"><span class="suggestion-text">What were total net sales in the latest reported fiscal year?</span></button>
+          <details id="more-questions"><summary>More questions</summary>
+            <button type="button" data-icon="bars" data-single="What were total assets in the latest reported fiscal year?" data-compare="What total assets does each report disclose for its latest fiscal year?"><span class="suggestion-text">What were total assets in the latest reported fiscal year?</span></button>
+            <button type="button" data-icon="bars" data-single="What were total liabilities in the latest reported fiscal year?" data-compare="What total liabilities does each report disclose for its latest fiscal year?"><span class="suggestion-text">What were total liabilities in the latest reported fiscal year?</span></button>
+            <button type="button" data-icon="search" data-single="What were research and development expenses in the latest reported fiscal year?" data-compare="What research and development expenses does each report disclose?"><span class="suggestion-text">What were research and development expenses in the latest reported fiscal year?</span></button>
+            <button type="button" data-icon="book" data-single="What does the company describe as its main business?" data-compare="How do the companies describe their main businesses?"><span class="suggestion-text">What does the company describe as its main business?</span></button>
+          </details>
+        </div>
+      </form>
+      <div id="research-status" role="status"></div>
+      <section id="waiting" aria-labelledby="waiting-heading" hidden>
+        <div class="research-activity">
+          <svg class="search-graphic" viewBox="0 0 96 96" aria-hidden="true">
+            <path class="search-page" d="M22 10h34l14 14v56H22zM56 10v14h14"/>
+            <path class="search-lines" d="M32 36h27M32 46h27M32 56h18"/>
+            <g class="search-glass">
+              <circle cx="52" cy="48" r="16"/>
+              <path d="m64 60 14 14"/>
+            </g>
+          </svg>
+          <div>
+            <div class="row"><h2 id="waiting-heading">Researching your question</h2><time id="elapsed">0:00</time></div>
+            <p id="working-scope"></p>
+            <p>Finding information in your selected reports. You can inspect the sources when the answer arrives.</p>
+          </div>
+        </div>
+        <p id="long-wait" role="status"></p>
+        <div class="waiting-controls">
+          <button class="secondary" id="stop">Stop waiting</button>
+          <button class="plain" id="pause-motion" type="button" aria-pressed="false">Pause animation</button>
+        </div>
+        <details class="waiting-method"><summary>Research settings</summary><p id="technology"></p></details>
+      </section>
+      <div id="follow-up" hidden>
+        <button id="edit" class="secondary">Edit question</button>
+        <button id="new" class="primary" data-icon="plus">New question</button>
+      </div>
+      <section id="results" aria-labelledby="results-heading" hidden></section>
+    </div>
+  </main>
+  <dialog id="importer" aria-labelledby="import-title">
+    <div class="row"><h2 id="import-title">Add reports</h2><button class="icon-only" data-close data-icon="x" aria-label="Close"></button></div>
+    <div class="import-options">
+      <button data-panel="upload-section" data-icon="upload" aria-pressed="true">Upload PDFs</button>
+      <button data-panel="sec-search-form" data-icon="search" aria-pressed="false">SEC filings</button>
+      <button data-panel="url-import-form" data-icon="link" aria-pressed="false">PDF link</button>
+    </div>
+    <form id="upload-section">
+      <input id="report-files" type="file" accept=".pdf,application/pdf" multiple hidden>
+      <button type="button" class="drop" id="dropzone" data-drop data-icon="upload"><strong>Drop PDFs here or <u>browse files</u></strong><span>Up to 5 text-based PDFs · 20 MB each</span></button>
+      <div id="pending-list"></div>
+      <div id="upload-status" role="status"></div>
+      <button class="primary" id="upload-button" hidden>Upload reports</button>
+      <button class="secondary" type="button" id="cancel-upload" hidden>Stop uploading</button>
+    </form>
+    <form id="sec-search-form" hidden>
+      <p>Find an annual filing on SEC EDGAR. Open the document, save it as a PDF, then upload it here.</p>
+      <label>Company or ticker<input id="sec-query" required minlength="2" maxlength="100" placeholder="Apple or AAPL"></label>
+      <button class="primary">Search SEC</button>
+      <div role="status"></div><div id="sec-search-results"></div>
+    </form>
+    <form id="url-import-form" hidden>
+      <p>The server will fetch a public PDF directly from this link.</p>
+      <label>PDF link<input name="url" type="url" required pattern="https://.+" maxlength="2048" placeholder="https://example.com/annual-report.pdf"></label>
+      <div class="fields"></div>
+      <button class="primary">Import report</button><div role="status"></div>
+    </form>
+  </dialog>
+  <dialog id="report-details" aria-labelledby="detail-title"></dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="row"><h2 id="guide-title">How research works</h2><button class="icon-only" data-close data-icon="x" aria-label="Close"></button></div>
+    <h3>Choose your evidence</h3>
+    <p>Use one report or compare two to five. Open a report’s options to review suggested labels, view extracted tables or delete it. Annual reports with selectable text work best. Scans, encrypted PDFs and OCR are unsupported.</p>
+    <h3>Check the answer</h3>
+    <p>The engine can use statement tables, retrieved text or a model. Review the method and any limitations below the answer. Open a cited passage and check the physical PDF page, which may differ from the printed page number. Checks can miss errors.</p>
+    <h3>Privacy and storage</h3>
+    <p id="settings"></p>
+    <p>With PostgreSQL configured, PDFs and extracted text persist after restart. In memory they last only until the server stops. A URL import asks the server to fetch that PDF. SEC searches send a query to the server for filing lookup.</p>
+    <p>Local mode sends questions and excerpts to the local model server. OpenAI mode sends them to OpenAI. This prototype uses HTTP Basic authentication and is intended for local use only.</p>
+  </dialog>
+</body>
+</html>
