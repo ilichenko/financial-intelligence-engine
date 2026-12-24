@@ -14,6 +14,7 @@ from app.schemas.answers import AnswerResponse, SourceExcerpt
 from app.services.answer_validation import ABSTENTION, ModelAnswer, _build_answer
 from app.services.financial_table_parser import PositionedYearTable
 from app.services.metric_matching import is_risk_question
+from app.services.model_usage import record_model_usage
 from app.services.table_answering import (
     _average_ticket_table_answer,
     _company_operated_revenue_share_answer,
@@ -190,6 +191,7 @@ def _generate_with_openai(
             ],
             text_format=ModelAnswer,
         )
+        record_model_usage(response)
     except OpenAIError as exc:
         _log_provider_error("openai", model_name, exc)
         if getattr(exc, "code", None) in {"insufficient_quota", "billing_hard_limit_reached"}:
@@ -252,6 +254,7 @@ def _generate_with_local_model(
                 max_tokens=LOCAL_RESPONSE_TOKEN_LIMIT,
                 reasoning_effort="low",
             )
+            record_model_usage(response)
             content = response.choices[0].message.content
             if not content:
                 raise AnswerGenerationError("The local model returned an empty response.")
@@ -356,6 +359,7 @@ def _generate_with_local_model(
                 max_tokens=1024,
                 reasoning_effort="low",
             )
+            record_model_usage(response)
             content = response.choices[0].message.content
             if not content:
                 raise AnswerGenerationError("The local model returned an empty response.")

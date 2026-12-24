@@ -8,6 +8,8 @@ let activeRun = null;
 
 const slowWait = $("#long-wait");
 const pauseMotion = $("#pause-motion");
+const agentProgress = $("#agent-progress");
+const agentStages = ["Scope selected report", "Retrieve page-linked evidence", "Draft answer from evidence", "Verify claims and citations"];
 pauseMotion.onclick = () => {
   const paused = document.body.classList.toggle("motion-paused");
   pauseMotion.setAttribute("aria-pressed", String(paused));
@@ -26,6 +28,9 @@ function clearResult() {
     activeRun = null;
   }
   slowWait.textContent = "";
+  agentProgress.replaceChildren();
+  agentProgress.hidden = true;
+  $("#agent-progress-note").hidden = true;
   workspace.classList.remove("compact", "running");
   $("#follow-up").hidden = results.hidden = waiting.hidden = true;
   results.setAttribute("aria-busy", "false");
@@ -212,13 +217,34 @@ $("#research-form").onsubmit = async event => {
   if (activeRun || $("#ask-button").disabled || prompt.length < 3) return;
   const chosen = currentReports();
   const url = "/research/snapshots";
-  const body = {document_ids:chosen.map(item => item.document_id), question:prompt};
+  const body = {
+    document_ids:chosen.map(item => item.document_id),
+    question:prompt,
+    mode: $("#agent-mode").checked ? "agent" : "standard",
+  };
   clearResult();
   const controller = new AbortController();
   activeRun = controller;
   const start = performance.now();
+  if ($("#agent-mode").checked) {
+    agentProgress.hidden = false;
+    $("#agent-progress-note").hidden = false;
+    agentProgress.replaceChildren(...agentStages.map((label, index) => {
+      const item = el("li", label);
+      item.dataset.stage = String(index);
+      if (index === 0) item.classList.add("active");
+      return item;
+    }));
+  }
   const timer = setInterval(() => {
     $("#elapsed").textContent = clockText(start);
+    if (!agentProgress.hidden) {
+      const active = Math.min(agentStages.length - 1, Math.floor((performance.now() - start) / 7000));
+      all("li", agentProgress).forEach((item, index) => {
+        item.classList.toggle("active", index === active);
+        item.classList.toggle("pending", index > active);
+      });
+    }
     if (!slowWait.textContent && performance.now() - start >= 20000) {
       slowWait.textContent = "Still working. Larger reports and local models can take longer. You can stop waiting and keep your question.";
     }

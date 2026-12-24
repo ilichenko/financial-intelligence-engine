@@ -186,6 +186,15 @@ header { height:73px; padding:0 clamp(20px,3vw,48px); border-bottom:1px solid va
 #elapsed { color:var(--blue); font-variant-numeric:tabular-nums; font-weight:700 }
 #waiting { padding-top:8px }
 .research-activity { display:grid; grid-template-columns:88px minmax(0,1fr); align-items:center; gap:20px }
+.agent-progress { list-style:none; display:grid; gap:8px; margin:18px 0 0 108px; padding:0 }
+.agent-progress li { color:var(--muted); font-size:13px; padding-left:24px; position:relative }
+.agent-progress li::before { content:""; position:absolute; left:0; top:5px; width:10px; height:10px; border:1.5px solid currentColor; border-radius:50% }
+.agent-progress li.active { color:var(--blue); font-weight:650 }
+.agent-progress li.active::before { background:var(--blue); box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent); animation:progress-pulse 1.4s ease-in-out infinite }
+.agent-progress li.pending { opacity:.62 }
+.progress-note { margin:10px 0 0 108px!important; color:var(--muted); font-size:12px!important }
+@keyframes progress-pulse { 50% { box-shadow:0 0 0 7px color-mix(in srgb,var(--blue) 8%,transparent) } }
+@media (prefers-reduced-motion: reduce) { .agent-progress li.active::before { animation:none } }
 .search-graphic { width:88px; height:88px; overflow:visible; fill:none; stroke-linecap:round; stroke-linejoin:round }
 .search-page { fill:var(--document); stroke:var(--document-line); stroke-width:2 }
 .search-lines { stroke:var(--dim); stroke-width:2.5 }

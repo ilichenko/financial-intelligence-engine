@@ -13,6 +13,7 @@ from app.schemas.answers import (
     ResearchResponse,
     SourceExcerpt,
 )
+from app.schemas.research_agent import AgentLoopResult
 from app.services import research
 from app.services.answer_generator import AnswerGenerationError, ProviderUnavailableError
 from app.services.document_store import (
@@ -119,6 +120,7 @@ def test_browser_interface_is_served_at_root() -> None:
         "research-form",
         "single-mode",
         "compare-mode",
+        "agent-mode",
         "waiting",
         "stop",
         "results",
@@ -128,6 +130,7 @@ def test_browser_interface_is_served_at_root() -> None:
     assert 'aria-label="Search reports"' in response.text
     assert 'name="research-mode" type="radio" value="single" checked' in response.text
     assert 'name="research-mode" type="radio" value="compare"' in response.text
+    assert 'name="research-mode" type="radio" value="agent"' in response.text
     assert 'id="research-status" role="status"' in response.text
     for asset in ("workspace.css", "workspace.js", "import.js", "research.js", "logo.svg"):
         url = f"/static/{asset}"
@@ -1201,3 +1204,54 @@ def test_snapshot_replay_without_originals_or_model(monkeypatch: pytest.MonkeyPa
     assert reopened["verified_documents"] == ids[1:]
     assert "discrepancy" in reopened["replay"][0]
     assert client.post(path + "/reopen", json={**record, "version": 2}).status_code == 422
+
+
+def test_agent_snapshot_returns_verified_result_and_trace(monkeypatch: pytest.MonkeyPatch) -> None:
+    pdf = make_text_pdf(["Net sales increased during fiscal 2025."])
+    document_id = client.post(
+        "/documents", files={"file": ("agent-report.pdf", pdf, "application/pdf")}
+    ).json()["document_id"]
+
+    def fake_agent(context, tools):
+        return AgentLoopResult(
+            status="completed",
+            final_answer="Net sales increased during fiscal 2025.",
+            verified_answer=AnswerResponse(
+                answer="Net sales increased during fiscal 2025.",
+                found_evidence=True,
+                sources=[
+                    SourceExcerpt(page_number=1, excerpt="Net sales increased during fiscal 2025.")
+                ],
+                method="test verifier accepted exact quote",
+            ),
+            turns=2,
+        )
+
+    monkeypatch.setattr("app.services.research_agent.run_research_agent", fake_agent)
+    response = client.post(
+        "/research/snapshots",
+        json={
+            "document_ids": [document_id],
+            "question": "How did net sales change?",
+            "mode": "agent",
+        },
+    )
+    assert response.status_code == 200
+    snapshot = response.json()
+    assert snapshot["mode"] == "agent"
+    assert snapshot["result"]["answer"] == "Net sales increased during fiscal 2025."
+    assert snapshot["result"]["status"] == "accepted"
+    assert [step["stage"] for step in snapshot["result"]["trace"]] == ["retrieval", "verification"]
+    assert "Agent turns: 2" in snapshot["steps"]
+
+
+def test_agent_snapshot_rejects_multiple_reports() -> None:
+    response = client.post(
+        "/research/snapshots",
+        json={
+            "document_ids": ["report-a", "report-b"],
+            "question": "Compare reports?",
+            "mode": "agent",
+        },
+    )
+    assert response.status_code == 422
