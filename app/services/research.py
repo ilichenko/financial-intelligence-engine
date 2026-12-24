@@ -35,6 +35,7 @@ from app.services.comparison import (
     format_difference_summary,
 )
 from app.services.document_store import Document
+from app.services.financial_fact_extraction import extract_structured_financial_facts
 from app.services.management_discussion import (
     direct_driver_quotes,
     driver_failure_reason,
@@ -42,6 +43,7 @@ from app.services.management_discussion import (
 )
 from app.services.metric_matching import (
     is_risk_question,
+    metric_matches_question,
     risk_retrieval_query,
 )
 from app.services.profitability_research import (
@@ -467,6 +469,12 @@ def _cross_report_narrative_answer(documents: list[Document], question: str) -> 
 
 def research_document(document: Document, question: str) -> ResearchAnswerResponse:
     """Choose one report workflow and return its evidence and verification trace."""
+    business = _business_description(document, question)
+    if business is not None:
+        return business
+    latest_metric = _latest_reported_metric(document, question)
+    if latest_metric is not None:
+        return latest_metric
     plan = plan_research(
         question,
         report_count=1,
@@ -555,6 +563,103 @@ def research_document(document: Document, question: str) -> ResearchAnswerRespon
             trace=trace,
         )
     return answer_for_document(document, question)
+
+
+def _business_description(document: Document, question: str) -> ResearchAnswerResponse | None:
+    """Quote an explicit business overview when the report provides one."""
+    if "main business" not in question.casefold():
+        return None
+    for page in document.pages:
+        match = re.search(
+            r"(?:^|\n)(?:Company Background|Business Overview|Our Business)\s*\n\s*([^.!?\n]+(?:\n(?!\s*\n)[^.!?\n]+)*[.!?])",
+            page.text,
+            re.IGNORECASE,
+        )
+        if not match:
+            continue
+        quote = " ".join(match.group(1).split())
+        if len(quote) > 700 or len(quote.split()) < 6:
+            continue
+        source = SourceExcerpt(
+            document_id=document.document_id,
+            filename=document.filename,
+            page_number=page.page_number,
+            excerpt=quote,
+        )
+        return ResearchAnswerResponse(
+            answer=f"The report describes the business as follows: “{quote}”",
+            found_evidence=True,
+            sources=[source],
+            method="verbatim business overview from report",
+            status="accepted",
+            trace=[
+                WorkflowTraceEntry(
+                    stage="verification",
+                    decision="accept",
+                    evidence_pages=[page.page_number],
+                    reason="Quoted the business overview directly from the report.",
+                )
+            ],
+        )
+    return None
+
+
+def _latest_reported_metric(document: Document, question: str) -> ResearchAnswerResponse | None:
+    """Answer an unambiguous latest-year amount from positioned statement cells."""
+    if (
+        "latest reported fiscal year" not in question.casefold()
+        or not question.casefold().startswith("what were ")
+    ):
+        return None
+    facts = [
+        fact
+        for fact in extract_structured_financial_facts(document)
+        if fact.value_type == "amount"
+        and re.fullmatch(r"(?:19|20)\d{2}", fact.period_label)
+        and fact.unit_context
+        and metric_matches_question(question, fact.reported_label)
+    ]
+    if not facts or len({fact.metric for fact in facts}) != 1:
+        return None
+    year = max(fact.period_label for fact in facts)
+    latest = [fact for fact in facts if fact.period_label == year]
+    values = {re.sub(r"[\s,$€£¥]", "", fact.raw_value) for fact in latest}
+    scales = {
+        match.group(1).casefold()
+        for fact in latest
+        if (
+            match := re.search(
+                r"\bin\s+(millions?|thousands?|billions?)\b", fact.unit_context or "", re.I
+            )
+        )
+    }
+    if len(values) != 1 or len(scales) != 1:
+        return None
+    fact = latest[0]
+    sources = [
+        SourceExcerpt(
+            document_id=document.document_id,
+            filename=document.filename,
+            page_number=item.page_number,
+            excerpt=f"Matching parsed table row: {item.reported_label}; {year}: {item.raw_value}; unit context: {item.unit_context}",
+        )
+        for item in latest
+    ]
+    return ResearchAnswerResponse(
+        answer=f"{fact.reported_label} was {fact.raw_value} in fiscal {year} ({fact.unit_context}).",
+        found_evidence=True,
+        sources=sources,
+        method="positioned financial statement cells; latest reported fiscal year",
+        status="accepted",
+        trace=[
+            WorkflowTraceEntry(
+                stage="verification",
+                decision="accept",
+                evidence_pages=sorted({s.page_number for s in sources}),
+                reason="Matched the requested metric, fiscal year and consistent table units.",
+            )
+        ],
+    )
 
 
 def research_reports(documents: list[Document], question: str) -> ResearchResponse:

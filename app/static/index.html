@@ -57,6 +57,7 @@
         <legend class="sr">Research mode</legend>
         <label><input id="single-mode" name="research-mode" type="radio" value="single" checked><span data-icon="file">One report</span></label>
         <label><input id="compare-mode" name="research-mode" type="radio" value="compare"><span data-icon="compare">Compare</span></label>
+        <label><input id="agent-mode" name="research-mode" type="radio" value="agent"><span data-icon="sparkles">Agent</span></label>
       </fieldset>
       <button id="theme-toggle" class="icon-only" type="button" aria-label="Switch to dark theme" aria-pressed="false">
         <svg class="ico theme-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z"/></svg>
@@ -119,6 +120,8 @@
           </div>
         </div>
         <p id="long-wait" role="status"></p>
+        <ol id="agent-progress" class="agent-progress" aria-label="Agent research stages" hidden></ol>
+        <p id="agent-progress-note" class="progress-note" hidden>Stage indicator is approximate; the completed result and evidence trace are authoritative.</p>
         <div class="waiting-controls">
           <button class="secondary" id="stop">Stop waiting</button>
           <button class="plain" id="pause-motion" type="button" aria-pressed="false">Pause animation</button>

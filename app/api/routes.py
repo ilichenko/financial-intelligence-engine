@@ -327,13 +327,15 @@ def create_snapshot(request: RunRequest) -> Snapshot:
     """Run research once and return a downloadable record with source hashes."""
     if len(set(request.document_ids)) != len(request.document_ids):
         raise HTTPException(status_code=422, detail="Choose distinct reports.")
+    if request.mode == "agent" and len(request.document_ids) != 1:
+        raise HTTPException(status_code=422, detail="Agent mode currently supports one report.")
     docs = []
     for key in request.document_ids:
         document = document_store.get(key)
         if document is None:
             raise HTTPException(status_code=404, detail="Report not found.")
         docs.append(document)
-    return capture(document_store, docs, request.question)
+    return capture(document_store, docs, request.question, request.mode)
 
 
 @router.post("/research/snapshots/reopen", tags=["questions"])

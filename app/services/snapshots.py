@@ -8,7 +8,8 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
-from app.schemas.answers import ResearchResponse
+from app.schemas.answers import AnswerResponse, ResearchResponse
+from app.schemas.research_agent import AgentContext
 from app.schemas.research_workflow import ResearchAnswerResponse
 from app.services.document_store import Document, DocumentStore
 from app.services.reconciliation import Reconciliation, reconcile
@@ -20,6 +21,7 @@ class RunRequest(BaseModel):
 
     document_ids: list[str] = Field(min_length=1, max_length=5)
     question: str = Field(min_length=3, max_length=1000)
+    mode: Literal["standard", "agent"] = "standard"
 
 
 class FilingRecord(BaseModel):
@@ -41,6 +43,7 @@ class Snapshot(BaseModel):
     id: str
     created: datetime
     question: str
+    mode: Literal["standard", "agent"] = "standard"
     settings: dict[str, str]
     filings: list[FilingRecord] = Field(min_length=1, max_length=5)
     result: ResearchResponse | ResearchAnswerResponse
@@ -54,7 +57,12 @@ def pdf_hash(store: DocumentStore, key: str) -> str | None:
     return sha256(pdf[1]).hexdigest() if pdf else None
 
 
-def capture(store: DocumentStore, documents: list[Document], question: str) -> Snapshot:
+def capture(
+    store: DocumentStore,
+    documents: list[Document],
+    question: str,
+    mode: Literal["standard", "agent"] = "standard",
+) -> Snapshot:
     """Run the same research services once and attach their input versions."""
     provider = os.getenv("AI_PROVIDER", "extractive").strip().lower()
     retrieval = os.getenv("RETRIEVAL_PROVIDER", "bm25").strip().lower()
@@ -81,12 +89,72 @@ def capture(store: DocumentStore, documents: list[Document], question: str) -> S
         )
         for d in documents
     ]
-    result = (
-        research_document(documents[0], question)
-        if len(documents) == 1
-        else research_reports(documents, question)
-    )
+    agent_steps: list[str] = []
+    if mode == "agent" and len(documents) != 1:
+        raise ValueError("Agent research currently supports exactly one report.")
+    if mode == "agent":
+        from app.schemas.research_workflow import ResearchAnswerResponse, WorkflowTraceEntry
+        from app.services.research_agent import run_research_agent
+        from app.services.research_agent_tools import ResearchAgentToolRegistry
+
+        agent = run_research_agent(
+            AgentContext(question=question, document_ids=[documents[0].document_id]),
+            ResearchAgentToolRegistry(store),
+        )
+        verified = agent.verified_answer or AnswerResponse(
+            answer="The agent could not produce a verified answer.",
+            found_evidence=False,
+            sources=[],
+            method="agent verification unavailable",
+        )
+        trace = [
+            WorkflowTraceEntry(
+                stage="retrieval",
+                decision="continue" if agent.observations else "stop",
+                evidence_pages=sorted(
+                    {s.page_number for o in agent.observations for s in o.result.sources}
+                ),
+                reason="Agent tools: "
+                + (", ".join(o.call.name for o in agent.observations) or "none"),
+            ),
+            WorkflowTraceEntry(
+                stage="verification",
+                decision="accept" if verified.found_evidence else "reject",
+                evidence_pages=[s.page_number for s in verified.sources],
+                reason=verified.method,
+            ),
+        ]
+        if any(o.call.name == "analyze_profitability" for o in agent.observations):
+            trace.insert(
+                1,
+                WorkflowTraceEntry(
+                    stage="financial_analysis",
+                    decision="accept",
+                    evidence_pages=sorted({s.page_number for s in verified.sources}),
+                    reason="Agent selected the deterministic profitability-analysis tool.",
+                ),
+            )
+        result: ResearchResponse | ResearchAnswerResponse = (
+            agent.workflow_result.model_copy(update={"trace": trace})
+            if agent.workflow_result is not None
+            else ResearchAnswerResponse.model_validate(
+                {
+                    **verified.model_dump(),
+                    "status": "accepted" if verified.found_evidence else "rejected",
+                    "trace": trace,
+                }
+            )
+        )
+        agent_steps = [f"Agent turns: {agent.turns}", f"Tool failures: {len(agent.failures)}"]
+    else:
+        result = (
+            research_document(documents[0], question)
+            if len(documents) == 1
+            else research_reports(documents, question)
+        )
     steps = [f"{d.filename} · {len(d.checks)} reconciliation outcomes" for d in filings]
+    if mode == "agent":
+        steps.extend(agent_steps)
     if isinstance(result, ResearchResponse):
         steps.extend(
             f"{r.filename} · {r.method} · evidence pages {sorted({s.page_number for s in r.sources})}"
@@ -98,6 +166,7 @@ def capture(store: DocumentStore, documents: list[Document], question: str) -> S
         id=uuid4().hex,
         created=datetime.now(timezone.utc),
         question=question,
+        mode=mode,
         settings=settings,
         filings=filings,
         result=result,
