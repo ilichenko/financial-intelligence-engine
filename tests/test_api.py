@@ -1,5 +1,4 @@
 import base64
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -628,9 +627,8 @@ def test_single_report_answers_generic_company_statement_question(monkeypatch) -
     assert [source["page_number"] for source in body["sources"]] == [1]
 
 
-def test_upload_and_question_uses_second_table_on_same_page(monkeypatch) -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/validation/lowes-fy2025-annual-report.pdf"
+def test_upload_and_question_uses_second_table_on_same_page(monkeypatch, report_pdf) -> None:
+    pdf_path = report_pdf("documents/validation/lowes-fy2025-annual-report.pdf")
     monkeypatch.setenv("AI_PROVIDER", "local")
     monkeypatch.setenv("RETRIEVAL_PROVIDER", "bm25")
 
@@ -662,11 +660,10 @@ def test_upload_and_question_uses_second_table_on_same_page(monkeypatch) -> None
     assert [source["page_number"] for source in body["sources"]] == [50]
 
 
-def test_research_keeps_both_values_when_report_scope_is_unknown(monkeypatch) -> None:
-    project_root = Path(__file__).resolve().parents[1]
+def test_research_keeps_both_values_when_report_scope_is_unknown(monkeypatch, report_pdf) -> None:
     reports = [
-        project_root / "documents/validation/target-fy2025-annual-report.pdf",
-        project_root / "documents/validation/lowes-fy2025-annual-report.pdf",
+        report_pdf("documents/validation/target-fy2025-annual-report.pdf"),
+        report_pdf("documents/validation/lowes-fy2025-annual-report.pdf"),
     ]
     monkeypatch.setenv("AI_PROVIDER", "local")
     monkeypatch.setenv("RETRIEVAL_PROVIDER", "bm25")

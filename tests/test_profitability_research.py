@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from app.services.document_store import Document
@@ -253,10 +251,9 @@ def test_cost_increase_question_ranks_itemized_statement_lines() -> None:
     assert any("Research and development" in source.excerpt for source in result.sources)
 
 
-def test_cisco_report_extracts_reported_margin_percent_and_cost_line_increases() -> None:
-    report_path = (
-        Path(__file__).resolve().parents[1]
-        / "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
+def test_cisco_report_extracts_reported_margin_percent_and_cost_line_increases(report_pdf) -> None:
+    report_path = report_pdf(
+        "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
     )
     document = Document(
         document_id="cisco-real-report",

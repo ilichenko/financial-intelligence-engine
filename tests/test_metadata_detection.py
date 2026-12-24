@@ -1,12 +1,9 @@
-from pathlib import Path
-
 import pytest
 from pypdf import PdfReader
 
 from app.services.metadata_detection import suggest_report_metadata
 from app.services.pdf_reader import PageText
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORTS = [
     (
         "documents/validation/lowes-fy2025-annual-report.pdf",
@@ -46,9 +43,13 @@ REPORTS = [
     ("relative_path", "expected_company", "expected_filing", "expected_year"), REPORTS
 )
 def test_suggests_company_and_fiscal_year_from_real_report_cover(
-    relative_path: str, expected_company: str, expected_filing: str, expected_year: str
+    relative_path: str,
+    expected_company: str,
+    expected_filing: str,
+    expected_year: str,
+    report_pdf,
 ) -> None:
-    reader = PdfReader(PROJECT_ROOT / relative_path)
+    reader = PdfReader(report_pdf(relative_path))
     pages = [
         PageText(index + 1, page.extract_text() or "")
         for index, page in enumerate(reader.pages[:4])

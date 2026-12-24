@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from pypdf import PdfReader
 
 from app.services.financial_table_parser import (
@@ -121,9 +119,8 @@ Net income $ 100 $ 80"""
     }
 
 
-def test_amd_fy2025_income_statement_row_is_recovered() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/development/2026-11-24/amd-fy2025-10k.pdf"
+def test_amd_fy2025_income_statement_row_is_recovered(report_pdf) -> None:
+    pdf_path = report_pdf("documents/development/2026-11-24/amd-fy2025-10k.pdf")
     page_text = PdfReader(pdf_path).pages[60].extract_text()
 
     table = parse_statement_text_table(61, page_text)
@@ -134,9 +131,8 @@ def test_amd_fy2025_income_statement_row_is_recovered() -> None:
     assert table.get_row("Net income").values_by_year["2025"] == "$ 4,335"
 
 
-def test_ibm_fy2025_income_statement_without_preceding_heading_is_recovered() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/development/2026-11-24/ibm-fy2025-annual-report.pdf"
+def test_ibm_fy2025_income_statement_without_preceding_heading_is_recovered(report_pdf) -> None:
+    pdf_path = report_pdf("documents/development/2026-11-24/ibm-fy2025-annual-report.pdf")
     page_text = PdfReader(pdf_path).pages[43].extract_text()
 
     table = parse_statement_text_table(44, page_text)
@@ -147,9 +143,8 @@ def test_ibm_fy2025_income_statement_without_preceding_heading_is_recovered() ->
     assert table.get_row("Net income").values_by_year["2025"] == "$ 10,593"
 
 
-def test_oracle_fy2026_table_keeps_unit_context_from_statement_header() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/development/2026-11-24/oracle-fy2026-10k.pdf"
+def test_oracle_fy2026_table_keeps_unit_context_from_statement_header(report_pdf) -> None:
+    pdf_path = report_pdf("documents/development/2026-11-24/oracle-fy2026-10k.pdf")
     page_text = PdfReader(pdf_path).pages[66].extract_text()
 
     table = parse_statement_text_table(67, page_text)
@@ -239,9 +234,8 @@ def test_skip_incomplete_rows_instead_of_guessing_missing_cells() -> None:
     assert table is None
 
 
-def test_parse_target_annual_summary_using_pypdf_positions() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/validation/target-fy2025-annual-report.pdf"
+def test_parse_target_annual_summary_using_pypdf_positions(report_pdf) -> None:
+    pdf_path = report_pdf("documents/validation/target-fy2025-annual-report.pdf")
     pages = extract_pdf_pages(pdf_path.read_bytes())
     table = pages[5].year_table
 
@@ -262,9 +256,8 @@ def test_parse_target_annual_summary_using_pypdf_positions() -> None:
     assert table.get_row("Comparable sales change (c)").values_by_year["2025"] == "(2.6) %"
 
 
-def test_parse_starbucks_inline_rows_with_change_column() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/validation/starbucks-fy2025-annual-report.pdf"
+def test_parse_starbucks_inline_rows_with_change_column(report_pdf) -> None:
+    pdf_path = report_pdf("documents/validation/starbucks-fy2025-annual-report.pdf")
     pages = extract_pdf_pages(pdf_path.read_bytes())
     table = pages[33].year_table
 
@@ -277,9 +270,8 @@ def test_parse_starbucks_inline_rows_with_change_column() -> None:
     }
 
 
-def test_parse_lowes_full_date_headers_and_amount_columns() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/validation/lowes-fy2025-annual-report.pdf"
+def test_parse_lowes_full_date_headers_and_amount_columns(report_pdf) -> None:
+    pdf_path = report_pdf("documents/validation/lowes-fy2025-annual-report.pdf")
     pages = extract_pdf_pages(pdf_path.read_bytes())
     table = pages[49].year_table
 
@@ -302,9 +294,8 @@ def test_parse_lowes_full_date_headers_and_amount_columns() -> None:
     }
 
 
-def test_parse_lowes_cash_flow_dashes_and_rows_after_them() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/validation/lowes-fy2025-annual-report.pdf"
+def test_parse_lowes_cash_flow_dashes_and_rows_after_them(report_pdf) -> None:
+    pdf_path = report_pdf("documents/validation/lowes-fy2025-annual-report.pdf")
     pages = extract_pdf_pages(pdf_path.read_bytes())
     table = pages[52].year_table
 
@@ -322,9 +313,8 @@ def test_parse_lowes_cash_flow_dashes_and_rows_after_them() -> None:
     }
 
 
-def test_parse_multiple_lowes_statements_on_one_page() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/validation/lowes-fy2025-annual-report.pdf"
+def test_parse_multiple_lowes_statements_on_one_page(report_pdf) -> None:
+    pdf_path = report_pdf("documents/validation/lowes-fy2025-annual-report.pdf")
     pages = extract_pdf_pages(pdf_path.read_bytes())
     tables = pages[49].year_tables
 
@@ -355,8 +345,7 @@ def test_parse_multiple_lowes_statements_on_one_page() -> None:
     }
 
 
-def test_fallback_extracts_statements_across_more_issuers_and_layouts() -> None:
-    project_root = Path(__file__).resolve().parents[1]
+def test_fallback_extracts_statements_across_more_issuers_and_layouts(report_pdf) -> None:
     cases = (
         (
             "independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf",
@@ -381,16 +370,17 @@ def test_fallback_extracts_statements_across_more_issuers_and_layouts() -> None:
         ),
     )
     for relative_path, page_number, label, year, expected in cases:
-        pdf_path = project_root / "documents" / relative_path
+        pdf_path = report_pdf(f"documents/{relative_path}")
         page_text = PdfReader(pdf_path).pages[page_number - 1].extract_text()
         table = parse_statement_text_table(page_number, page_text)
         assert table is not None, relative_path
         assert table.get_row(label).values_by_year[year] == expected, relative_path
 
 
-def test_auditor_opinion_is_not_mistaken_for_a_financial_statement_table() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    pdf_path = project_root / "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
+def test_auditor_opinion_is_not_mistaken_for_a_financial_statement_table(report_pdf) -> None:
+    pdf_path = report_pdf(
+        "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
+    )
     page_text = PdfReader(pdf_path).pages[70].extract_text()
 
     assert parse_statement_text_table(71, page_text) is None
