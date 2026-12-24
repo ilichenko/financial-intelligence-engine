@@ -1,6 +1,9 @@
 import json
 
+import pytest
+
 from scripts.evaluate_financial_extraction import (
+    CLASSIFICATION_PATH,
     ROOT,
     VALIDATION_REPORTS,
     _evaluation_numbers,
@@ -10,6 +13,20 @@ from scripts.evaluate_financial_extraction import (
 
 
 def test_extraction_classification_covers_each_labeled_numeric_case_once() -> None:
+    evaluation_root = ROOT / "evaluation"
+    if not evaluation_root.is_dir():
+        pytest.skip("Local evaluation data is not checked out")
+
+    required_files = [
+        CLASSIFICATION_PATH,
+        *(evaluation_root / filename for filename, _, _ in VALIDATION_REPORTS),
+    ]
+    missing_files = [
+        str(path.relative_to(ROOT)) for path in required_files if not path.is_file()
+    ]
+    if missing_files:
+        pytest.fail(f"Local evaluation data is incomplete: {', '.join(missing_files)}")
+
     classification, _ = load_case_classification()
     expected_ids = {
         case["case_id"]
