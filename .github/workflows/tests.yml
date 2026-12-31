@@ -27,24 +27,22 @@ jobs:
     env:
       DATABASE_URL: postgresql://fie_test:fie_test@localhost:5432/fie_test
       TEST_DATABASE_URL: postgresql://fie_test:fie_test@localhost:5432/fie_test
-    strategy:
-      matrix:
-        python-version: ["3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.13"
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]"
+      - run: python -m database.migrate
+      - run: pytest --cov=app --cov-branch
       - run: ruff check app scripts database .agents/skills tests
       - run: ruff format --check app scripts database .agents/skills tests
       - run: mypy
       - run: for file in app/static/*.js; do node --check "$file"; done
-      - run: python -m database.migrate
-      - run: pytest --cov=app --cov-branch
 
   container:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
