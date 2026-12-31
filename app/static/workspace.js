@@ -181,6 +181,7 @@ function renderLibrary() {
       if (input.checked) selected.add(id);
       else selected.delete(id);
       statusText($("#library-status"));
+      if (!comparing()) $("#filings").hidePopover();
       clearResult();
       updateScope();
 
@@ -205,11 +206,14 @@ function renderLibrary() {
 function updateScope() {
   const chosen = currentReports();
   const valid = comparing() ? chosen.length >= 2 && chosen.length <= 5 : chosen.length === 1;
-  $("#research-form").hidden = !reports.length;
-  $("#start").hidden = !!reports.length;
+  $("#picked").textContent = comparing() ? chosen.length + " selected" : chosen.length ? identity(chosen[0]) : "";
+  $("#pick").disabled = !!activeRun;
+  $("#cover").hidden = !reports.length || !!activeRun || !results.hidden;
+  $("#research-form").hidden = !reports.length || !!activeRun || !results.hidden;
+  $("#start").hidden = !!reports.length || !results.hidden;
   $("#method").hidden = comparing();
   const agent = !comparing() && $("#agent-mode").checked;
-  $("#mode-help").textContent = comparing() ? "Select two to five filings to compare." : agent ? "The agent selects research tools for one filing." : "Select one filing for page-linked answers.";
+  $("#mode-help").textContent = comparing() ? "Select two to five filings to compare." : agent ? "Agent · One report" : "One report";
   $("#overview").hidden = !reports.length || !!activeRun || !results.hidden;
   if (!$("#overview").hidden) showOverview(chosen);
   for (const control of all(".modes input, .report input, .report button, #suggestions button, [data-add], #open-run")) control.disabled = !!activeRun;
@@ -365,6 +369,7 @@ $("#search-toggle").onclick = () => {
   if (filter.hidden) { filter.value = ""; renderLibrary(); } else filter.focus();
 };
 all(".modes input").forEach(input => input.onchange = () => {
+  if (input.name === "research-method") { updateScope(); return; }
   if (!comparing()) {
     const first = currentReports()[0] || reports[0];
     selected.clear();
