@@ -1,0 +1,6 @@
+{"version":1,"year":"2024","unit":"million","cases":[
+{"issuer":"ADBE","metric":"net income","value":5560,"page":55,"check":1},
+{"issuer":"ADBE","metric":"total assets","value":30230,"page":54,"check":0},
+{"issuer":"INTU","metric":"net income","value":2963,"page":60,"check":2},
+{"issuer":"INTU","metric":"total assets","value":32132,"page":62,"check":0}
+]}

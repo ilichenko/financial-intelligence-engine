@@ -59,6 +59,22 @@ def test_suggested_questions_select_existing_workflows(question: str, tool: str)
     assert call.arguments.document_id == "report-a"
 
 
+def test_extractive_agent_uses_report_tool_without_contacting_model(monkeypatch) -> None:
+    monkeypatch.setenv("AI_PROVIDER", "extractive")
+    store = InMemoryDocumentStore()
+    report = store.add("sample.pdf", [PageText(1, "The company manufactures components.")])
+    context = AgentContext(
+        question="How does the company manufacture components?", document_ids=[report.document_id]
+    )
+    monkeypatch.setattr(
+        "app.services.research_agent_model.LocalAgentModel.decide",
+        lambda *_: pytest.fail("Model called in extractive mode"),
+    )
+    result = run_research_agent(context, ResearchAgentToolRegistry(store))
+    assert result.status == "completed"
+    assert result.observations[0].call.name == "answer_report_question"
+
+
 def test_latest_metric_rejects_conflicting_statement_cells(monkeypatch) -> None:
     store = InMemoryDocumentStore()
     document = store.add("report.pdf", [PageText(page_number=1, text="Balance sheet")])

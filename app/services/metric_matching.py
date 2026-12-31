@@ -128,9 +128,11 @@ def _normalized_words(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", without_short_annotations.casefold()))
 
 
-def canonical_metric(text: str) -> str | None:
+def canonical_metric(text: str, *, section: str | None = None) -> str | None:
     """Canonicalize a full row label, allowing only a leading 'total'."""
     normalized = _normalized_words(text)
+    if section == "per_share" and not re.search(r"\bper (?:common )?share\b", normalized):
+        return None
     if normalized.startswith("net earnings attributable to noncontrolling interests"):
         return "noncontrolling interests net earnings"
     if normalized.startswith("net earnings attributable to "):

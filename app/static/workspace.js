@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = selector => document.querySelector(selector);
-const all = selector => [...document.querySelectorAll(selector)];
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const reports = [];
 const selected = new Set();
 const library = $("#library");
@@ -9,12 +9,18 @@ const main = $("#research");
 const details = $("#report-details");
 const filter = $("#filter");
 const question = $("#question");
-const narrow = matchMedia("(max-width: 800px)");
+
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+const lessMotion = $("#less-motion");
+lessMotion.onchange = () => {
+  document.body.classList.toggle("static-view", lessMotion.checked);
+  if (lessMotion.checked) document.getAnimations().forEach(animation => animation.cancel());
+};
 
 function revealContent(node) {
   node.getAnimations().forEach(animation => animation.cancel());
-  if (reducedMotion.matches || document.hidden) return;
+  if (lessMotion.checked || reducedMotion.matches || document.hidden) return;
   node.animate([
     { opacity: .5, transform: "translateY(4px)" },
     { opacity: 1, transform: "translateY(0)" },
@@ -148,32 +154,12 @@ function metadataFields(container, report = {}, required = true) {
   }
 }
 
-function showLibrary(open, animate = true) {
-  library.classList.toggle("moving", animate);
-  library.classList.toggle("closed", !open);
-  library.inert = !open;
-  main.inert = open && narrow.matches;
-  $("#scrim").hidden = !main.inert;
-  $("#toggle-library").setAttribute("aria-expanded", String(open));
-}
-
-function openSelection() {
-  filter.value = "";
-  renderLibrary();
-  showLibrary(true);
-  (library.querySelector("input:checked") || filter).focus();
-}
-function closeLibrary() {
-  showLibrary(false);
-  $("#toggle-library").focus();
-}
-
 function renderLibrary() {
   const list = $("#uploaded-reports");
   const term = filter.value.trim().toLowerCase();
   list.replaceChildren();
   $("#report-count").textContent = reports.length;
-  filter.disabled = !reports.length;
+  filter.disabled = $("#search-toggle").disabled = !reports.length;
   for (const report of reports) {
     const id = report.document_id;
     if (![identity(report), report.filename, report.filing_type].join(" ").toLowerCase().includes(term)) continue;
@@ -197,7 +183,7 @@ function renderLibrary() {
       statusText($("#library-status"));
       clearResult();
       updateScope();
-      if (narrow.matches && !comparing()) closeLibrary();
+
     };
     const info = el("span", "", "report-info");
     info.title = report.filename;
@@ -219,17 +205,23 @@ function renderLibrary() {
 function updateScope() {
   const chosen = currentReports();
   const valid = comparing() ? chosen.length >= 2 && chosen.length <= 5 : chosen.length === 1;
-  $("#research-form").hidden = !reports.length || !results.hidden;
+  $("#research-form").hidden = !reports.length;
   $("#start").hidden = !!reports.length;
-  $("#welcome").textContent = !reports.length ? "Add your first report" : comparing() ? "Compare your reports" : "Ask your reports";
-  $("#subtitle").textContent = !reports.length ? "Start with an annual report to get answers with page references." :
-    comparing() ? "Explore differences across two to five filings." : "Get answers you can check against the original pages.";
-  $("#scope span").textContent = comparing() ? `${chosen.length} reports selected` : chosen.length ? identity(chosen[0]) : "Choose a report";
-  $("#scope").title = chosen.map(identity).join("\n");
+  $("#method").hidden = comparing();
+  const agent = !comparing() && $("#agent-mode").checked;
+  $("#mode-help").textContent = comparing() ? "Select two to five filings to compare." : agent ? "The agent selects research tools for one filing." : "Select one filing for page-linked answers.";
+  $("#overview").hidden = !reports.length || !!activeRun || !results.hidden;
+  if (!$("#overview").hidden) showOverview(chosen);
+  for (const control of all(".modes input, .report input, .report button, #suggestions button, [data-add], #open-run")) control.disabled = !!activeRun;
+  $("#request-review").disabled = comparing() || agent || !!activeRun;
+  if (comparing() || agent) $("#request-review").checked = false;
+  $(".review-option").hidden = comparing() || agent;
+  $("#desk-state").textContent = !reports.length ? "No reports" : activeRun ? "Researching" : !results.hidden ? (results.querySelector("input[aria-label]") ? "Review" : "Research record") : valid ? "Ready" : "Select reports";
+
   question.placeholder = comparing() ? "Ask about the selected reports…" : "Ask a question about this report…";
   $("#scope-note").textContent = !reports.length ? "" : !valid
     ? (comparing() ? "Select two to five reports from the library." : "Select a report from the library.")
-    : comparing() ? chosen.map(identity).join("  /  ") : "";
+    : "";
   $("#ask-button").disabled = !valid || question.value.trim().length < 3 || !!activeRun;
   all("#suggestions button").forEach(button => {
     button.querySelector(".suggestion-text").textContent = comparing()
@@ -344,6 +336,7 @@ function inspect(report) {
 }
 
 async function loadLibrary() {
+  statusText($("#library-status"));
   try {
     const saved = await request("/documents");
     for (const report of saved) {
@@ -354,22 +347,23 @@ async function loadLibrary() {
   } catch (error) {
     $("#uploaded-reports").textContent = "Could not load reports. Reload to try again.";
     statusText($("#library-status"), error.message, true);
-    updateScope();
+    $("#desk-state").textContent = "Unavailable";
+    const retry = el("button","Retry loading reports");
+    retry.onclick = loadLibrary;
+    $("#uploaded-reports").replaceChildren(retry);
+    $("#overview").textContent = "The library could not load. Check the connection and retry.";
   } finally { $("#uploaded-reports").setAttribute("aria-busy", "false"); }
 }
 
 all("[data-icon]").forEach(node => node.prepend(icon(node.dataset.icon)));
 all("[data-close]").forEach(node => node.onclick = () => node.closest("dialog").close());
-$("#guide").onclick = $("#help").onclick = () => $("#guide-dialog").showModal();
-$("#toggle-library").onclick = () => library.inert ? openSelection() : closeLibrary();
-$("#done").onclick = $("#close-library").onclick = $("#scrim").onclick = closeLibrary;
-$("#scope").onclick = openSelection;
+$("#help").onclick = () => $("#guide-dialog").showModal();
 filter.oninput = renderLibrary;
-narrow.onchange = () => showLibrary(!narrow.matches, false);
-showLibrary(!narrow.matches, false);
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && main.inert && !$("dialog[open]")) closeLibrary();
-});
+$("#search-toggle").onclick = () => {
+  filter.hidden = !filter.hidden;
+  $("#search-toggle").setAttribute("aria-expanded", String(!filter.hidden));
+  if (filter.hidden) { filter.value = ""; renderLibrary(); } else filter.focus();
+};
 all(".modes input").forEach(input => input.onchange = () => {
   if (!comparing()) {
     const first = currentReports()[0] || reports[0];
@@ -378,7 +372,7 @@ all(".modes input").forEach(input => input.onchange = () => {
   }
   clearResult();
   renderLibrary();
-  if (comparing() && narrow.matches && reports.length) openSelection();
+
 });
 
 request("/workspace-settings").then(config => {

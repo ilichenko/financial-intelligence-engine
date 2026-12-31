@@ -378,9 +378,7 @@ def test_fallback_extracts_statements_across_more_issuers_and_layouts(report_pdf
 
 
 def test_auditor_opinion_is_not_mistaken_for_a_financial_statement_table(report_pdf) -> None:
-    pdf_path = report_pdf(
-        "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
-    )
+    pdf_path = report_pdf("documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf")
     page_text = PdfReader(pdf_path).pages[70].extract_text()
 
     assert parse_statement_text_table(71, page_text) is None

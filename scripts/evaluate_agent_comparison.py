@@ -21,8 +21,8 @@ from app.services.research_agent import run_research_agent
 from app.services.research_agent_tools import ResearchAgentToolRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = ROOT / "evaluation/m16_comparison_cases.json"
-OUTPUT = ROOT / "evaluation/reports/m16_step10_comparison.json"
+CASES = ROOT / "evaluation/agent_comparison_cases.json"
+OUTPUT = ROOT / "evaluation/reports/agent_comparison.json"
 
 
 def _normalize(text: str) -> str:

@@ -1,0 +1,50 @@
+{
+  "name": "profitability-workflow-regression",
+  "status": "development; Cisco's report informed the implementation",
+  "reports": {
+    "cisco": "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
+  },
+  "cases": [
+    {
+      "id": "cisco-profitability-trends-fy2024-fy2025",
+      "report": "cisco",
+      "question": "How has profitability changed?",
+      "expected_text": [
+        "Revenue increased by 2,851 million",
+        "Gross margin increased by 1,962 million",
+        "Gross margin % increased by 0.2 percentage points",
+        "Operating income decreased by 421 million",
+        "Net income decreased by $140 million",
+        "Cost of sales increased by 889 million",
+        "Operating expenses increased by 2,383 million"
+      ],
+      "expected_pages": [48, 75],
+      "expected_conflicts": 0
+    },
+    {
+      "id": "cisco-ranked-cost-increases-fy2024-fy2025",
+      "report": "cisco",
+      "question": "Which operating expenses increased the most?",
+      "expected_text": [
+        "Research and development increased by 1,317 million",
+        "Sales and marketing increased by 602 million",
+        "Amortization of purchased intangible assets increased by 330 million"
+      ],
+      "expected_order": ["Research and development", "Sales and marketing", "Amortization"],
+      "expected_pages": [48, 75],
+      "expected_conflicts": 0
+    }
+  ],
+  "optional_saved_reports": [
+    {
+      "company_name": "Apple",
+      "fiscal_year": "2026",
+      "question": "How has profitability changed?",
+      "expected_text": [
+        "Revenue increased by $62,673 million",
+        "Operating income increased by 25,013 million",
+        "Net income increased by $20,165 million"
+      ]
+    }
+  ]
+}

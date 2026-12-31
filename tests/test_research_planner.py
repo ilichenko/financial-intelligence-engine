@@ -1,6 +1,13 @@
 from app.services.research_planner import plan_research
 
 
+def test_vertex_supports_cross_report_narrative() -> None:
+    assert (
+        plan_research("Compare the risks", report_count=2, provider="vertex")
+        == "cross_report_narrative"
+    )
+
+
 def test_planner_routes_bounded_workflows() -> None:
     assert (
         plan_research("How has profitability changed?", report_count=1, provider="local")

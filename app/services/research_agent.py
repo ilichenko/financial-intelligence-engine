@@ -1,5 +1,6 @@
 """Run one bounded observe-decide-execute loop for report research."""
 
+import os
 from time import monotonic
 from typing import Final, Literal, Protocol
 
@@ -18,6 +19,7 @@ from app.schemas.research_agent import (
 from app.services.answer_validation import ModelAnswer, _build_answer
 from app.services.metric_matching import is_risk_question, metric_matches_question
 from app.services.profitability_research import is_profitability_question
+from app.services.progress import announce
 from app.services.research_agent_model import AGENT_SYSTEM_PROMPT, AgentModelError, LocalAgentModel
 from app.services.research_agent_state import AgentRunState
 from app.services.research_agent_tools import (
@@ -68,6 +70,7 @@ def run_research_agent(
                 failures=state.failures,
                 turns=state.turns_used,
             )
+        announce(f"Agent turn {state.turns_used + 1} · Selecting the next action")
         state.begin_turn()
         try:
             decision = (
@@ -93,6 +96,7 @@ def run_research_agent(
                 turns=state.turns_used,
             )
         if decision.final_answer is not None:
+            announce("Checking the draft against retrieved evidence")
             verified = _verify_draft(context.question, state.observations, decision.final_evidence)
             return AgentLoopResult(
                 status="completed",
@@ -122,6 +126,7 @@ def run_research_agent(
                 turns=state.turns_used,
             )
         try:
+            announce(f"Running {call.name.replace('_', ' ')}")
             result = tools.execute(context, call)
         except AgentToolError as error:
             state.record_failure(
@@ -164,7 +169,8 @@ def _planned_report_call(context: AgentContext) -> AgentToolCall | None:
     if is_profitability_question(question):
         name: Literal["analyze_profitability", "answer_report_question"] = "analyze_profitability"
     elif (
-        is_risk_question(question)
+        os.getenv("AI_PROVIDER", "extractive").strip().lower() == "extractive"
+        or is_risk_question(question)
         or any(
             metric_matches_question(question, metric)
             for metric in (

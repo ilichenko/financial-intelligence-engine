@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from uuid import uuid4
 
 import psycopg
 import pytest
@@ -11,6 +12,8 @@ from app.api import routes
 from app.main import app
 from app.services import postgres_document_store, vector_store
 from app.services.postgres_document_store import PostgresDocumentStore
+from app.services.reconciliation_jobs import run_one
+from app.services.research_checkpoints import postgres_checkpointer
 from app.storage import create_document_store
 from tests.pdf_helpers import make_text_pdf
 
@@ -41,6 +44,7 @@ def test_uploaded_report_survives_reload_and_deletion_clears_vectors(
         assert response.status_code == 201
         key = response.json()["document_id"]
         path = f"/documents/{key}"
+        review_thread = None
         try:
             monkeypatch.setattr(routes, "document_store", create_document_store())
             assert client.get(f"{path}/pdf").content == pdf
@@ -70,7 +74,49 @@ def test_uploaded_report_survives_reload_and_deletion_clears_vectors(
                 (1, 0.0),
             ]
             assert vector_store.search_report_pages(key, "other", [1.0, 0.0]) == []
+
+            # Exercise the durable job API and worker using the uploaded report.
+            job_path = f"/research/jobs/reconciliation/{key}"
+            queued = client.post(job_path)
+            assert queued.status_code == 200
+            job_id = queued.json()["job_id"]
+            assert client.post(job_path).json()["job_id"] == job_id
+            assert client.get(f"/research/jobs/{job_id}").json()["status"] == "queued"
+            assert run_one(url)
+            job = client.get(f"/research/jobs/{job_id}").json()
+            assert job["status"] == "completed" and job["attempts"] == 1
+            assert isinstance(job["result"], list)
+            assert client.post(f"/research/jobs/reconciliation/{uuid4()}").status_code == 404
+            assert client.get(f"/research/jobs/{uuid4()}").status_code == 404
+
+            # A second HTTP request reconstructs the persisted LangGraph review.
+            action = client.post(
+                "/research/reviews",
+                json={"document_id": key, "question": "What were net sales in fiscal 2025?"},
+            )
+            assert action.status_code == 200
+            review = action.json()
+            review_thread = review["thread_id"]
+            assert review["pending"]
+            review_path = f"/research/reviews/{review['thread_id']}"
+            assert client.get(review_path).json()["pending"]
+            decision = {"approved": True, "reason": "Checked original table"}
+            completed = client.post(f"{review_path}/decision", json=decision)
+            assert completed.status_code == 200
+            assert completed.json()["pending"] is False
+            assert completed.json()["answer_result"]["found_evidence"]
+            assert client.get(review_path).json() == completed.json()
+            assert client.post(f"{review_path}/decision", json=decision).status_code == 409
+            assert client.get(f"/research/reviews/{uuid4()}").status_code == 404
+            assert (
+                client.post(
+                    "/research/reviews",
+                    json={"document_id": str(uuid4()), "question": "Net sales?"},
+                ).status_code
+                == 404
+            )
             assert client.delete(path).status_code == 204
+            assert client.get(f"/research/jobs/{job_id}").status_code == 404
             assert client.get(f"{path}/pdf").status_code == 404
             assert not list(tmp_path.iterdir())
             assert vector_store.search_report_pages(key, "fixture", [1.0, 0.0]) == []
@@ -79,4 +125,7 @@ def test_uploaded_report_survives_reload_and_deletion_clears_vectors(
                     "SELECT 1 FROM fie.report_pages WHERE document_id = %s", (key,)
                 ).fetchall()
         finally:
+            if review_thread is not None:
+                with postgres_checkpointer(url) as saver:
+                    saver.delete_thread(review_thread)
             PostgresDocumentStore(url).delete(key)

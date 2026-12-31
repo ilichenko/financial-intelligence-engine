@@ -100,7 +100,7 @@ def _add_table_facts(
                     id=fact_id,
                     kind="financial_fact",
                     properties={
-                        "metric": canonical_metric(row.label),
+                        "metric": canonical_metric(row.label, section=row.section),
                         "reported_label": row.label,
                         "section": row.section,
                         "period_label": period_label,

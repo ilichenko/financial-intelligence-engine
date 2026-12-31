@@ -18,6 +18,7 @@ def test_facts_keep_raw_labels_values_and_source_provenance():
                 {"2025": "15%", "2024": "2%"},
             ),
             FinancialTableRow("Regional revenue", {"2025": "$ 10"}),
+            FinancialTableRow("Net income", {"2025": "$ 5.05"}, section="per_share"),
         ),
     )
     document = Document(

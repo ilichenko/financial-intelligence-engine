@@ -1,10 +1,14 @@
 import tarfile
 from pathlib import Path
 
+import pytest
+
 from scripts import backup_reports
 
 
 def test_backup_contains_database_and_pdfs_and_keeps_seven_archives(monkeypatch, tmp_path) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("REPORT_UPLOAD_DIR", raising=False)
     project_dir = tmp_path / "project"
     project_dir.mkdir()
     (project_dir / ".env").write_text("DATABASE_URL=postgresql://test-user@localhost/test-db\n")
@@ -36,3 +40,29 @@ def test_backup_contains_database_and_pdfs_and_keeps_seven_archives(monkeypatch,
     assert (tmp_path / "pg-env.txt").read_text() == "test-db localhost test-user"
     assert len(list(backup_dir.glob("fie-backup-*.tar"))) == 7
     assert archive_path.stat().st_mode & 0o777 == 0o600
+
+
+def test_backup_uses_configured_database_and_upload_directory(monkeypatch, tmp_path) -> None:
+    uploads = tmp_path / "external"
+    uploads.mkdir()
+    (uploads / "report.pdf").write_bytes(b"pdf")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test@localhost/configured")
+    monkeypatch.setenv("REPORT_UPLOAD_DIR", str(uploads))
+    monkeypatch.setattr(backup_reports, "BACKUP_DIR", tmp_path / "backups")
+    monkeypatch.setattr(backup_reports.shutil, "which", lambda _: "/fake/pg_dump")
+
+    def fake_dump(arguments, env, check):
+        assert env["PGDATABASE"] == "configured"
+        Path(arguments[arguments.index("--file") + 1]).write_bytes(b"dump")
+
+    monkeypatch.setattr(backup_reports.subprocess, "run", fake_dump)
+    with tarfile.open(backup_reports.backup()) as archive:
+        assert "uploads/report.pdf" in archive.getnames()
+
+
+def test_backup_rejects_missing_configured_report_directory(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test@localhost/configured")
+    monkeypatch.setenv("REPORT_UPLOAD_DIR", str(tmp_path / "missing"))
+    monkeypatch.setattr(backup_reports.shutil, "which", lambda _: "/fake/pg_dump")
+    with pytest.raises(SystemExit, match="report directory is unavailable"):
+        backup_reports.backup()

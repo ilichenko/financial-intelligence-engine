@@ -30,7 +30,7 @@ function lockImport(busy) {
 
 function finishImport() {
   importer.close();
-  if (narrow.matches) showLibrary(false);
+
   question.focus();
 }
 

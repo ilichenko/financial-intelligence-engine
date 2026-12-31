@@ -1,0 +1,15 @@
+{
+  "name": "profitability-driver-source-scope",
+  "status": "manual failure case from Apple FY2026 output; section labels checked against the source PDF",
+  "case": {
+    "id": "apple-fy2026-risk-disclosure-is-not-an-actual-driver",
+    "company_name": "Apple",
+    "fiscal_year": "2026",
+    "question": "How has profitability changed?",
+    "driver_retrieval_query": "gross margin increased decreased primarily due to partially offset by product mix tariff higher costs operating expenses",
+    "required_section": "Item 7. Management's Discussion and Analysis",
+    "expected_driver_pages": [30],
+    "excluded_pages": [21],
+    "expected_behavior": "Accept a quote-verified explanation only when it describes an actual FY2026 versus FY2025 change in Item 7 MD&A. If the model draft fails, exact source sentences may be shown only as verbatim source text and clearly labeled as unverified. Do not present Item 1A risk disclosures or Item 7A market-risk discussion as realized drivers."
+  }
+}

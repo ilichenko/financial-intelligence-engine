@@ -1,0 +1,45 @@
+{
+  "name": "risk-research-development",
+  "status": "development; these reports were used in earlier system work",
+  "reports": {
+    "cisco": "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
+  },
+  "cases": [
+    {
+      "id": "apple-component-and-compute-risks-fy2026",
+      "report": "apple_fy2026",
+      "question": "What component-sourcing and compute-capacity risks does Apple identify?",
+      "acceptable_citation_pages": [12],
+      "expected_risks": [
+        {
+          "name": "component sourcing and availability",
+          "answer_terms": ["component", "supplier", "source"],
+          "evidence_terms": ["single or limited sources", "industry-wide shortages", "supply constraints"]
+        },
+        {
+          "name": "compute and storage capacity constraints",
+          "answer_terms": ["compute", "storage", "data center"],
+          "evidence_terms": ["compute capacity", "storage resources", "constrained supply"]
+        }
+      ]
+    },
+    {
+      "id": "cisco-supply-chain-risks-fy2025",
+      "report": "cisco",
+      "question": "What supply-chain and component-sourcing risks does Cisco identify?",
+      "acceptable_citation_pages": [30, 31],
+      "expected_risks": [
+        {
+          "name": "supply interruptions from external events",
+          "answer_terms": ["supply chain", "supply interruption", "geopolitical", "natural disaster"],
+          "evidence_terms": ["global supply chain", "geopolitical tensions", "natural disaster", "supply chain issues", "reduction or interruption in supply"]
+        },
+        {
+          "name": "component availability, pricing, and supplier delivery",
+          "answer_terms": ["component", "supplier"],
+          "evidence_terms": ["component shortages", "increase in the price", "suppliers to deliver", "component suppliers", "shortage of adequate component supply"]
+        }
+      ]
+    }
+  ]
+}

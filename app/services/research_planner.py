@@ -10,7 +10,7 @@ def plan_research(question: str, *, report_count: int, provider: str) -> str:
         return "profitability"
     if (
         report_count > 1
-        and provider in {"local", "openai"}
+        and provider in {"local", "openai", "vertex"}
         and asks_for_narrative_comparison(question)
     ):
         return "cross_report_narrative"

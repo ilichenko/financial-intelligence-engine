@@ -4,6 +4,10 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from time import perf_counter
+
+from app.services.monitoring import monitoring
+from app.services.observability import event
 
 
 @dataclass
@@ -21,11 +25,22 @@ _active_usage: ContextVar[ModelUsage | None] = ContextVar("model_usage", default
 def collect_model_usage() -> Iterator[ModelUsage]:
     """Collect usage for this execution context without retaining prompts."""
     usage = ModelUsage()
+    start = perf_counter()
     token = _active_usage.set(usage)
     try:
         yield usage
     finally:
         _active_usage.reset(token)
+        elapsed = perf_counter() - start
+        monitoring.usage(usage.calls, usage.input_tokens, usage.output_tokens, usage.missing_usage)
+        event(
+            "model_usage",
+            calls=usage.calls,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            missing_usage=usage.missing_usage,
+            seconds=round(elapsed, 4),
+        )
 
 
 def record_model_usage(response: object) -> None:
