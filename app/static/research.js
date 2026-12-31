@@ -65,6 +65,7 @@ function clearResult() {
   $("#follow-up").hidden = results.hidden = waiting.hidden = true;
   results.setAttribute("aria-busy", "false");
   results.replaceChildren();
+  delete results.dataset.view;
   $("#follow-up .plain")?.remove();
   workspace.scrollTop = 0;
   statusText(researchStatus);
@@ -93,9 +94,26 @@ function renderEvidence(container, item) {
       if (wasOpen) return;
       pick.setAttribute("aria-expanded", "true");
       passages.append(link(`Open original PDF at page ${page}`, pathFor(item) + "/pdf#page=" + page));
+      const groups = new Map();
       for (const excerpt of excerpts) {
         const parsed = /^(parsed|matching parsed|reconstructed|document metadata)/i.test(excerpt);
-        passages.append(el("small", parsed ? "Extracted data · check original table" : "Retrieved passage"), el(parsed ? "p" : "blockquote", excerpt));
+        const label = parsed ? "Extracted financial data" : "Retrieved passages";
+        if (!groups.has(label)) {
+          const group = el("section", "", "evidence-group");
+          group.append(el("small", label));
+          groups.set(label, group);
+          passages.append(group);
+        }
+        const group = groups.get(label);
+        const row = excerpt.match(/^Parsed statement row \(table (\d+), row (\d+)\): (.+?); fiscal (\d{4}): (.+?); unit context: (.+)$/i);
+        if (row) {
+          const [, table, index, metric, year, value, units] = row;
+          const detail = disclosure(metric + " · FY " + year + " · " + value);
+          detail.append(el("small", units + " · Table " + table + ", row " + index), el("p", excerpt));
+          group.append(detail);
+        } else {
+          group.append(el(parsed ? "p" : "blockquote", excerpt));
+        }
       }
       if (!excerpts.size) passages.append(el("p", "No text excerpt was returned for this page."));
       revealContent(passages);
@@ -222,6 +240,7 @@ function renderReport(report, data) {
 }
 
 function renderResults(data, chosen, prompt, duration) {
+  $("#cover").hidden = $("#start").hidden = $("#research-form").hidden = true;
   const heading = el("h2", prompt);
   heading.id = "results-heading";
   heading.tabIndex = -1;
@@ -239,7 +258,7 @@ function renderResults(data, chosen, prompt, duration) {
     results.append(warning);
   }
   const items = data.reports || [{...chosen[0], ...data}];
-  if (data.reports && !items.some(item => item.statement)) {
+  if (items.length > 1 && !items.some(item => item.statement)) {
     results.append(el("p", data.comparison_summary || data.answer, "answer"));
   }
   for (const blocker of data.comparison_blockers || []) {
@@ -261,18 +280,23 @@ function renderResults(data, chosen, prompt, duration) {
     results.append(summary);
   }
   for (const item of items) renderReport(item, data);
-  const trace = disclosure(`Research method and steps · ${duration}`);
+  const trace = disclosure("Research method and steps");
   trace.id = "research-trace";
   trace.append(el("p", data.method));
+  const timeline = el("ol", "", "trace-timeline");
   for (const step of data.trace || []) {
-    const line = el("div", "", "step");
-    const pages = step.evidence_pages?.length ? " · PDF pages " + step.evidence_pages.join(", ") : "";
-    line.append(el("strong", step.stage.replaceAll("_", " ") + " · " + step.decision + pages), el("p", step.reason));
-    trace.append(line);
+    const line = el("li");
+    line.dataset.decision = step.decision;
+    const pages = [...new Set(step.evidence_pages || [])].sort((a,b) => a-b);
+    line.append(el("strong", step.stage.replaceAll("_", " ") + " · " + step.decision), el("p", step.reason));
+    if (pages.length) line.append(el("small", "PDF " + (pages.length === 1 ? "page " : "pages ") + pages.join(", "), "trace-pages"));
+    timeline.append(line);
   }
+  trace.append(timeline);
   if (data.run_id) trace.append(el("small", "Run ID " + data.run_id));
   results.append(trace);
-  const evidence = el("section");
+  const evidence = el("section", "", "evidence-inspector");
+  evidence.setAttribute("aria-label", "Source evidence");
   for (const item of items) {
     evidence.append(el("h3", identity(item)));
     if (item.sources?.length) renderEvidence(evidence, item);
@@ -283,9 +307,11 @@ function renderResults(data, chosen, prompt, duration) {
     const tab = el("button", label);
     tab.onclick = () => {
       for (const child of all("button",navigation)) child.setAttribute("aria-pressed", String(child === tab));
-      for (const child of [...results.children].slice(3)) {
+      results.dataset.view = target;
+      for (const child of results.children) {
+        if (child === heading || child === heading.nextElementSibling || child === navigation) continue;
         const group = child === evidence ? "source" : child === trace || child.classList.contains("audit") ? "audit" : "answer";
-        child.hidden = group !== target;
+        child.hidden = group !== target && !(child === evidence && target === "answer");
       }
       trace.open = target === "audit";
       revealContent(results);
@@ -329,6 +355,8 @@ function showReview(data, report) {
         steps.append(row);
       }
       plan.append(steps);
+      plan.classList.add("audit");
+      plan.hidden = true;
       results.append(plan);
     }
     statusText(researchStatus, "Approval saved. Review the research result and its sources.");
@@ -337,6 +365,7 @@ function showReview(data, report) {
   const heading = el("h2", data.pending ? "Evidence review required" : `Review ${data.outcome}`);
   heading.id = "results-heading";
   heading.tabIndex = -1;
+  delete results.dataset.view;
   results.replaceChildren(heading, el("p", data.question || ""));
   workspace.scrollTop = 0;
   $("#desk-state").textContent = data.pending ? "Review" : "Reviewed";
@@ -381,6 +410,7 @@ function showReview(data, report) {
   results.append(el("small", identity(report) + " · Approve to continue with this evidence, or reject to end the review."), decision);
   for (const [page, excerpts] of [...groups].sort(([a],[b]) => a-b)) {
     const group = disclosure("PDF page " + page + " · " + excerpts.size + (excerpts.size === 1 ? " passage" : " passages"));
+    group.open = page === Math.min(...groups.keys());
     group.append(link("Open original page ↗", pathFor(report) + "/pdf#page=" + page));
     for (const text of excerpts) group.append(el("blockquote", text));
     results.append(group);
@@ -401,12 +431,17 @@ function showReview(data, report) {
         $("#follow-up").inert = true;
         $("header").inert = true;
         try {
-          const stages = el("ol");
+          const stages = el("ol", "", "review-progress");
           progress.append(stages);
           const updated = await streamResearch(
             {approved, reason:reason.value.trim()}, new AbortController(),
             `/research/reviews/${encodeURIComponent(data.thread_id)}/decision/stream`,
-            stage => { stages.append(el("li", stage)); },
+            stage => {
+              stages.lastElementChild?.removeAttribute("aria-current");
+              const entry = el("li", stage);
+              entry.setAttribute("aria-current", "step");
+              stages.append(entry);
+            },
           );
           showReview(updated, report);
           $("#desk-state").textContent = "Reviewed";
@@ -517,7 +552,7 @@ for (const action of all("#follow-up button")) {
     if (action.id === "new") question.value = "";
     updateScope();
     if (action.id === "new") question.focus();
-    else workspace.focus();
+    else { $("#pick").focus({preventScroll:true}); window.scrollTo(0,0); }
   };
 }
 
@@ -536,6 +571,7 @@ question.onkeydown = event => {
 };
 for (const suggestion of all("#suggestions button")) {
   suggestion.onclick = () => {
+    $("#more-questions").open = false;
     question.value = suggestion.textContent.trim();
     updateScope();
     question.focus();
@@ -569,7 +605,7 @@ function showSnapshot(record, duration, verified, replay = []) {
     for (const a of results.querySelectorAll("a")) {
       if (!verified.some(id => a.pathname === "/documents/" + encodeURIComponent(id) + "/pdf")) a.replaceWith(el("small", "Original unavailable or changed"));
     }
-    results.prepend(el("p", "Imported record · Matching original PDFs " + ids.size + "/" + record.filings.length + ". File contents are user supplied.", "notice"));
+    results.insertBefore(el("p", "Imported record · Matching original PDFs " + ids.size + "/" + record.filings.length + ". File contents are user supplied.", "notice"), results.querySelector(".brief-nav").nextElementSibling);
   }
   const feedback = el("textarea");
   feedback.maxLength = 2000;

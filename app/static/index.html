@@ -47,36 +47,50 @@
  <button class="primary" data-add data-icon="plus">Add report</button>
 </header>
 <main id="research" tabindex="-1">
- <aside id="library" aria-label="Research controls">
-  <div class="row"><h2>Research setup</h2><span id="desk-state" role="status">Loading</span></div>
+ <div id="library">
+  <div class="scope-row">
+   <button id="pick" popovertarget="filings" data-icon="book">Report library <span id="picked"></span> ▾</button>
+   <div id="filings" popover>
   <fieldset class="modes"><legend>Report scope</legend>
    <label><input id="single-mode" name="research-mode" type="radio" value="single" checked><span>One report</span></label>
    <label><input id="compare-mode" name="research-mode" type="radio" value="compare"><span>Compare</span></label>
   </fieldset>
+  <div class="row"><h3>Reports <span id="report-count"></span></h3><button id="search-toggle" aria-label="Filter reports" data-icon="search" aria-expanded="false"></button></div>
+  <input id="filter" type="search" aria-label="Search reports" placeholder="Filter by company or year" hidden>
+  <div id="uploaded-reports" aria-busy="true">Loading filings…</div>
+    <button id="done" popovertarget="filings" popovertargetaction="hide">Done</button>
+   </div>
+   <small id="mode-help"></small>
+   <span id="desk-state" role="status">Loading</span>
+  </div>
+  <div id="library-status" role="status"></div>
+  <section id="cover" hidden>
+   <div id="caption"></div>
+   <div id="engraving" aria-hidden="true"></div>
+  </section>
+  <form id="research-form" hidden>
+   <div class="compose">
+    <label for="question">Ask a question</label>
+    <textarea id="question" required minlength="3" maxlength="1000" rows="1"></textarea>
+    <button id="ask-button" class="primary" type="submit">Run analysis <span aria-hidden="true">→</span></button>
+   </div>
+   <div class="preferences">
   <fieldset class="modes" id="method"><legend>Research method</legend>
    <label><input id="standard-mode" name="research-method" type="radio" value="standard" checked><span>Standard</span></label>
    <label><input id="agent-mode" name="research-method" type="radio" value="agent"><span>Agent</span></label>
   </fieldset>
-  <small id="mode-help"></small>
-  <div class="row"><h3>Reports <span id="report-count"></span></h3><button id="search-toggle" aria-label="Filter reports" data-icon="search" aria-expanded="false"></button></div>
-  <input id="filter" type="search" aria-label="Search reports" placeholder="Filter by company or year" hidden>
-  <div id="uploaded-reports" aria-busy="true">Loading filings…</div>
-  <div id="library-status" role="status"></div>
-  <form id="research-form" hidden>
-   <label for="question">Ask a question</label>
-   <textarea id="question" required minlength="3" maxlength="1000" rows="3" placeholder="What changed year over year?"></textarea>
-   <label class="review-option"><input id="request-review" type="checkbox"> Pause for evidence review</label>
+    <label class="review-option"><input id="request-review" type="checkbox"> Pause for evidence review</label>
+   </div>
    <p id="scope-note"></p>
-   <button id="ask-button" class="primary" type="submit">Run analysis <span aria-hidden="true">↗</span></button>
    <div id="suggestions"><h3>Quick questions</h3><button type="button" data-icon="chart" data-single="How has profitability changed?" data-compare="How has profitability changed in each report?"><span class="suggestion-text">How has profitability changed?</span></button><button type="button" data-icon="shield" data-single="Which risks does the report name?" data-compare="Which risks are shared or differ across these reports?"><span class="suggestion-text">Which risks does the report name?</span></button>
     <details id="more-questions"><summary>More questions</summary>
      <h4>Sales &amp; expenses</h4><button type="button" data-icon="chart" data-single="What were total net sales in the latest reported fiscal year?" data-compare="What net sales does each report disclose for its latest fiscal year?"><span class="suggestion-text">What were total net sales in the latest reported fiscal year?</span></button><button type="button" data-icon="bars" data-single="Which costs increased most?" data-compare="Which costs increased most in each report?"><span class="suggestion-text">Which costs increased most?</span></button><button type="button" data-icon="search" data-single="What were research and development expenses in the latest reported fiscal year?" data-compare="What research and development expenses does each report disclose?"><span class="suggestion-text">What were research and development expenses in the latest reported fiscal year?</span></button>
      <h4>Balance sheet</h4><button type="button" data-icon="bars" data-single="What were total assets in the latest reported fiscal year?" data-compare="What total assets does each report disclose for its latest fiscal year?"><span class="suggestion-text">What were total assets in the latest reported fiscal year?</span></button><button type="button" data-icon="bars" data-single="What were total liabilities in the latest reported fiscal year?" data-compare="What total liabilities does each report disclose for its latest fiscal year?"><span class="suggestion-text">What were total liabilities in the latest reported fiscal year?</span></button>
      <h4>Company profile</h4><button type="button" data-icon="book" data-single="What does the company describe as its main business?" data-compare="How do the companies describe their main businesses?"><span class="suggestion-text">What does the company describe as its main business?</span></button></details></div>
   </form>
- </aside>
+ </div>
  <section class="workspace" aria-label="Report workspace" tabindex="-1">
-  <section id="start" hidden><div class="kicker">Start here</div><h1>Explore an annual report</h1>
+  <section id="start" hidden><h1>Read the figures.<br>Trace the evidence.</h1>
    <p>Upload a PDF with selectable text to see reported figures and ask questions with page references.</p>
    <button data-add data-drop class="drop" data-icon="upload">Choose or drop a PDF</button>
    <button id="find-reports">Find a filing on SEC EDGAR</button>
