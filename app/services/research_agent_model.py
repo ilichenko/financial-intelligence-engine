@@ -73,9 +73,12 @@ class InvalidAgentModelResponseError(AgentModelError):
 
 
 class LocalAgentModel:
-    """Call Ollama's OpenAI-compatible endpoint for one bounded model turn."""
+    """Call the configured chat-completions provider for one bounded model turn."""
 
     def __init__(self, client: OpenAI | None = None) -> None:
+        provider = os.getenv("AI_PROVIDER", "").strip().lower()
+        self._vertex = client is None and provider == "vertex"
+        self._openai = client is None and provider == "openai"
         base_url = os.getenv("LOCAL_BASE_URL", "http://localhost:11434/v1").rstrip("/")
         api_key = os.getenv("LOCAL_API_KEY", "local-model")
         self._model_name = os.getenv("LOCAL_MODEL", "gpt-oss:20b")
@@ -89,8 +92,18 @@ class LocalAgentModel:
     def decide(self, messages: list[ChatCompletionMessageParam]) -> AgentModelDecision:
         """Ask the model for one tool call or final answer and validate its choice."""
         try:
-            response = self._client.chat.completions.create(
-                model=self._model_name,
+            client, model = self._client, self._model_name
+            if self._vertex:
+                from app.services.vertex_model import vertex_client
+
+                client, model = vertex_client()
+            elif self._openai:
+                from app.services.answer_generator import DEFAULT_OPENAI_MODEL
+
+                client = OpenAI(timeout=180.0, max_retries=0)
+                model = os.getenv("OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
+            response = client.chat.completions.create(
+                model=model,
                 messages=messages,
                 tools=AGENT_TOOLS,
                 tool_choice="auto",
@@ -98,8 +111,8 @@ class LocalAgentModel:
                 max_tokens=AGENT_RESPONSE_TOKEN_LIMIT,
             )
             record_model_usage(response)
-        except OpenAIError as exc:
-            raise AgentModelUnavailableError("The local agent model request failed.") from exc
+        except (OpenAIError, RuntimeError) as exc:
+            raise AgentModelUnavailableError("The agent model request failed.") from exc
 
         if not response.choices:
             raise InvalidAgentModelResponseError("The model returned no response choices.")

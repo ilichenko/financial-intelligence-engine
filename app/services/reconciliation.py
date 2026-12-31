@@ -172,6 +172,8 @@ def _check(
                 issues.append("Currency evidence unavailable across statements.")
         matches = []
         for i, row in enumerate(table.rows, 1):
+            if row.section == "per_share":
+                continue
             label = " ".join(
                 row.label.lower().replace("’", "").replace("'", "").strip(" :").split()
             )

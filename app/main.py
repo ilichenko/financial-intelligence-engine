@@ -1,7 +1,10 @@
 """FastAPI application entry point."""
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
+from time import perf_counter
 
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
@@ -9,6 +12,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
 
+from app.api.job_routes import router as job_router
+from app.api.review_routes import router as review_router
 from app.api.routes import router
 from app.security import require_auth
 from app.services.answer_generator import (
@@ -18,9 +23,20 @@ from app.services.answer_generator import (
     UnsupportedProviderError,
 )
 from app.services.document_store import DocumentStoreUnavailableError
+from app.services.monitoring import monitoring
+from app.services.observability import configure_telemetry, event, request_trace
 from app.services.question_answering import RetrievalProviderError
+from app.settings import EnvironmentSettings
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    EnvironmentSettings.from_environment().validate_deployment()
+    yield
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="Financial Intelligence Engine",
     description=(
         "Upload financial report PDFs and ask evidence-based questions about one report "
@@ -32,6 +48,32 @@ app = FastAPI(
     redoc_url=None,
     dependencies=[Depends(require_auth)],
 )
+
+
+configure_telemetry()
+
+
+@app.middleware("http")
+async def request_telemetry(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    """Measure response headers latency. Streaming completion is recorded by the stream."""
+    start = perf_counter()
+    with request_trace() as identifier:
+        try:
+            response = await call_next(request)
+        except Exception:
+            monitoring.request(500)
+            event("request_failed", method=request.method)
+            raise
+        response.headers["X-Request-ID"] = identifier
+        monitoring.request(response.status_code)
+        event(
+            "request_headers",
+            method=request.method,
+            route=getattr(request.scope.get("route"), "path", "unmatched"),
+            status=response.status_code,
+            seconds=round(perf_counter() - start, 4),
+        )
+        return response
 
 
 @app.middleware("http")
@@ -51,6 +93,14 @@ async def local_security_headers(request: Request, call_next: RequestResponseEnd
 
 
 app.include_router(router)
+app.include_router(review_router)
+app.include_router(job_router)
+
+
+@app.get("/monitoring", tags=["system"])
+def monitoring_snapshot() -> dict[str, int | float]:
+    """Return bounded process-level counters for an authenticated operator."""
+    return monitoring.snapshot()
 
 
 @app.exception_handler(RetrievalProviderError)
@@ -100,6 +150,7 @@ def workspace_settings() -> dict[str, str]:
             "extractive": "Extractive search",
             "local": "Local model",
             "openai": "OpenAI",
+            "vertex": "Vertex AI",
         }.get(provider, "Unknown provider"),
         "retrieval": {
             "bm25": "BM25 keyword search",

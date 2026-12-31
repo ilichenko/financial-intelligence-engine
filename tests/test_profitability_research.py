@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from app.services.document_store import Document
@@ -23,6 +25,7 @@ def _document(
             FinancialTableRow("Total gross margin percentage", {"2025": "48.8%", "2024": "46.9%"}),
             FinancialTableRow("Operating income", {"2025": "30", "2024": "20"}),
             FinancialTableRow("Net income", {"2025": "15", "2024": "10"}),
+            FinancialTableRow("Net income", {"2025": "1.5", "2024": "1.0"}, section="per_share"),
             FinancialTableRow("Total cost of sales", {"2025": "40", "2024": "35"}),
             FinancialTableRow("Total operating expenses", {"2025": "20", "2024": "19"}),
         ),
@@ -46,6 +49,18 @@ def test_profitability_question_detection_is_narrow() -> None:
     assert not is_profitability_question("Which operating expenses increased?")
 
 
+def test_portfolio_demo_preserves_currency_scale_and_gross_profit() -> None:
+    pdf = Path(__file__).resolve().parents[1] / "examples" / "northstar-annual-report.pdf"
+    document = Document("northstar", pdf.name, extract_pdf_pages(pdf.read_bytes()))
+    result = research_profitability([document])
+    statement = result.reports[0].statement
+    assert statement is not None
+    trends = {trend.metric: trend for trend in statement.trends}
+    assert trends["Revenue"].later_value == "USD 150 million"
+    assert trends["Revenue"].change == "+USD 30 million (+25%)"
+    assert trends["Gross margin"].later_value == "USD 60 million"
+
+
 def test_workflow_extracts_trends_and_only_compares_matching_units() -> None:
     apple = _document("apple", "apple.pdf", "Apple", "100", "120")
     other = _document("other", "other.pdf", "Other", "80", "100")
@@ -59,6 +74,7 @@ def test_workflow_extracts_trends_and_only_compares_matching_units() -> None:
     )
     statement = result.reports[0].statement
     assert statement is not None
+    assert any(trend.metric == "Net income" for trend in statement.trends)
     revenue = statement.trends[0]
     assert (revenue.earlier_year, revenue.later_year) == ("2024", "2025")
     assert (revenue.earlier_value, revenue.later_value) == ("$100 million", "$120 million")
@@ -252,9 +268,7 @@ def test_cost_increase_question_ranks_itemized_statement_lines() -> None:
 
 
 def test_cisco_report_extracts_reported_margin_percent_and_cost_line_increases(report_pdf) -> None:
-    report_path = report_pdf(
-        "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf"
-    )
+    report_path = report_pdf("documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf")
     document = Document(
         document_id="cisco-real-report",
         filename=report_path.name,

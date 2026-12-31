@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS vector;
+
 CREATE TABLE fie.report_chunks (
     document_id UUID NOT NULL,
     page_number INTEGER NOT NULL CHECK (page_number > 0),

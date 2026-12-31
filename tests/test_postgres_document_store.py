@@ -84,6 +84,11 @@ def test_page_row_deserialization_validates_financial_tables() -> None:
     assert page.year_tables[0].period_kind == "flow"
 
 
+def test_upload_directory_is_read_when_store_is_created(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("REPORT_UPLOAD_DIR", str(tmp_path))
+    assert PostgresDocumentStore("unused").upload_dir == tmp_path.resolve()
+
+
 def test_page_row_deserialization_backfills_statement_period_for_older_reports() -> None:
     page = _page_from_row(
         1,

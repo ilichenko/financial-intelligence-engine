@@ -43,6 +43,51 @@ def test_health_endpoint() -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_monitoring_requires_authentication_and_returns_counters() -> None:
+    assert TestClient(app).get("/monitoring").status_code == 401
+    response = client.get("/monitoring")
+    assert response.status_code == 200
+    assert response.json()["requests"] >= 1
+    assert "model_calls" in response.json()
+
+
+def test_persistent_research_endpoints_require_a_database(monkeypatch) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    key = "12345678-1234-1234-1234-123456789012"
+    assert client.post(f"/research/jobs/reconciliation/{key}").status_code == 503
+    assert client.get(f"/research/jobs/{key}").status_code == 503
+    assert (
+        client.post(
+            "/research/reviews", json={"document_id": key, "question": "What is revenue?"}
+        ).status_code
+        == 503
+    )
+
+
+def test_job_api_handles_unknown_report_and_job(monkeypatch) -> None:
+    from app.api import job_routes
+
+    key = "12345678-1234-1234-1234-123456789012"
+    store = InMemoryDocumentStore()
+    report = store.add("sample.pdf", [PageText(1, "Revenue was 100 million.")])
+    monkeypatch.setenv("DATABASE_URL", "fixture")
+    monkeypatch.setattr(job_routes, "PostgresDocumentStore", lambda _: store)
+    monkeypatch.setattr(job_routes, "enqueue", lambda _url, _document: key)
+    monkeypatch.setattr(
+        job_routes,
+        "get_job",
+        lambda _url, job: (
+            {"status": "queued", "attempts": 0, "result": None} if job == key else None
+        ),
+    )
+    assert client.post(f"/research/jobs/reconciliation/{report.document_id}").json() == {
+        "job_id": key
+    }
+    assert client.post(f"/research/jobs/reconciliation/{key}").status_code == 404
+    assert client.get(f"/research/jobs/{key}").json()["status"] == "queued"
+    assert client.get(f"/research/jobs/{report.document_id}").status_code == 404
+
+
 def test_app_requires_valid_basic_authentication() -> None:
     unauthenticated = TestClient(app)
     assert unauthenticated.get("/").status_code == 401
@@ -113,6 +158,8 @@ def test_browser_interface_is_served_at_root() -> None:
     assert '<a class="skip-link" href="#research">Skip to main content</a>' in response.text
     for element_id in (
         "library",
+        "overview",
+        "agent-progress",
         "report-files",
         "sec-search-form",
         "url-import-form",
@@ -129,9 +176,19 @@ def test_browser_interface_is_served_at_root() -> None:
     assert 'aria-label="Search reports"' in response.text
     assert 'name="research-mode" type="radio" value="single" checked' in response.text
     assert 'name="research-mode" type="radio" value="compare"' in response.text
-    assert 'name="research-mode" type="radio" value="agent"' in response.text
+    assert 'name="research-method" type="radio" value="standard" checked' in response.text
+    assert 'name="research-method" type="radio" value="agent"' in response.text
+    assert '<img src="/static/logo.svg"' in response.text
+    assert 'id="elapsed"' not in response.text
     assert 'id="research-status" role="status"' in response.text
-    for asset in ("workspace.css", "workspace.js", "import.js", "research.js", "logo.svg"):
+    for asset in (
+        "workspace.css",
+        "workspace.js",
+        "import.js",
+        "research.js",
+        "logo.svg",
+        "overview.js",
+    ):
         url = f"/static/{asset}"
         assert url in response.text
         resource = client.get(url)
@@ -140,6 +197,9 @@ def test_browser_interface_is_served_at_root() -> None:
             assert "@media (prefers-reduced-motion: reduce)" in resource.text
         if asset == "research.js":
             assert "Comparison not calculated" in resource.text
+    assert "three.module" not in response.text
+    assert "/financial-facts" in client.get("/static/overview.js").text
+    assert "/research/snapshots/stream" in client.get("/static/research.js").text
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
@@ -1252,3 +1312,25 @@ def test_agent_snapshot_rejects_multiple_reports() -> None:
         },
     )
     assert response.status_code == 422
+
+
+def test_stream_reports_real_stages_and_one_result() -> None:
+    import json
+
+    pdf = make_text_pdf(
+        [
+            "Consolidated Statements of Income\n(in millions)\n2025 2024\nTotal net sales $ 120 $ 100\nOperating income $ 10 $ 9"
+        ]
+    )
+    key = client.post("/documents", files={"file": ("sample.pdf", pdf, "application/pdf")}).json()[
+        "document_id"
+    ]
+    payload = {"document_ids": [key], "question": "How has profitability changed?"}
+    response = client.post("/research/snapshots/stream", json=payload)
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert events[0]["stage"] == "Opening selected reports"
+    assert all("stage" in event for event in events[:-1])
+    assert events[-1]["record"]["filings"][0]["document_id"] == key
+    payload["document_ids"] = [key, key]
+    error = client.post("/research/snapshots/stream", json=payload)
+    assert json.loads(error.text.splitlines()[-1]) == {"error": "Choose distinct reports."}

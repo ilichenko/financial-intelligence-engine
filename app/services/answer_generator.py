@@ -436,7 +436,11 @@ def _draft_and_verify_with_model(
         return _generate_with_openai(question, sources, require_claim_evidence=True)
     if provider == "local":
         return _generate_with_local_model(question, sources, require_claim_evidence=True)
-    raise UnsupportedProviderError("AI_PROVIDER must be 'extractive', 'local', or 'openai'.")
+    if provider == "vertex":
+        return _generate_with_vertex(question, sources)
+    raise UnsupportedProviderError(
+        "AI_PROVIDER must be 'extractive', 'local', 'openai', or 'vertex'."
+    )
 
 
 def generate_grounded_answer(
@@ -456,12 +460,14 @@ def generate_grounded_answer(
     provider = os.getenv("AI_PROVIDER", "extractive").strip().lower()
     if provider == "extractive":
         return _evidence_only_answer(sources)
-    if provider in {"openai", "local"}:
+    if provider in {"openai", "local", "vertex"}:
         deterministic_answer = _answer_from_report_tables(question, sources, financial_tables or [])
         if deterministic_answer is not None:
             return deterministic_answer
         return _draft_and_verify_with_model(question, sources, provider)
-    raise UnsupportedProviderError("AI_PROVIDER must be 'extractive', 'local', or 'openai'.")
+    raise UnsupportedProviderError(
+        "AI_PROVIDER must be 'extractive', 'local', 'openai', or 'vertex'."
+    )
 
 
 def generate_cross_report_summary(
@@ -482,6 +488,40 @@ def generate_cross_report_summary(
         return _generate_with_openai(question, sources, require_claim_evidence=True)
     if provider == "local":
         return _generate_with_local_model(question, sources, require_claim_evidence=True)
+    if provider == "vertex":
+        return _generate_with_vertex(question, sources)
     if provider == "extractive":
         return _evidence_only_answer(sources)
-    raise UnsupportedProviderError("AI_PROVIDER must be 'extractive', 'local', or 'openai'.")
+    raise UnsupportedProviderError(
+        "AI_PROVIDER must be 'extractive', 'local', 'openai', or 'vertex'."
+    )
+
+
+def _generate_with_vertex(question: str, sources: list[SourceExcerpt]) -> AnswerResponse:
+    """Generate a structured draft and apply the existing evidence verifier."""
+    from app.services.vertex_model import vertex_client
+
+    try:
+        client, model = vertex_client()
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": _system_prompt_for_question(question)
+                    + "\nReturn JSON following this schema: "
+                    + json.dumps(ModelAnswer.model_json_schema()),
+                },
+                {"role": "user", "content": _evidence_input(question, sources)},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0,
+            max_tokens=LOCAL_RESPONSE_TOKEN_LIMIT,
+        )
+        record_model_usage(response)
+        draft = ModelAnswer.model_validate_json(response.choices[0].message.content or "")
+    except (OpenAIError, ValidationError, IndexError, RuntimeError) as exc:
+        raise ProviderUnavailableError(
+            "The Vertex AI request failed or returned invalid data."
+        ) from exc
+    return _verify_model_draft(draft, sources, f"Vertex AI ({model})", question, True)

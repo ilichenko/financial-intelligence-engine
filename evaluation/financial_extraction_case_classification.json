@@ -1,0 +1,40 @@
+{
+  "categories": {
+    "financial_statement": {
+      "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+      "expected_path": "Positioned financial-table row and period lookup.",
+      "case_ids": [
+        "lowes-net-sales", "lowes-net-earnings", "lowes-diluted-eps", "lowes-operating-income", "lowes-gross-margin", "lowes-sga-expense", "lowes-operating-cash-flow", "lowes-capital-expenditures", "lowes-investing-cash-flow", "lowes-total-assets", "lowes-current-assets-liabilities",
+        "starbucks-net-revenues", "starbucks-product-distribution-costs", "starbucks-store-operating-expenses", "starbucks-operating-income", "starbucks-net-earnings", "starbucks-diluted-eps", "starbucks-total-current-assets", "starbucks-total-current-liabilities", "starbucks-total-assets", "starbucks-cash-cash-equivalents", "starbucks-operating-cash-flow", "starbucks-capital-expenditures", "starbucks-investing-cash-flow", "starbucks-cash-dividends-paid",
+        "target-net-sales", "target-cost-of-sales", "target-sga-expenses", "target-depreciation-amortization", "target-operating-income", "target-net-interest-expense", "target-net-earnings", "target-diluted-eps", "target-cash-dividends-declared", "target-total-assets", "target-long-term-debt", "target-short-term-investments", "target-net-debt", "target-shareholders-investment", "target-comparable-sales-change", "target-gross-margin", "target-operating-income-margin", "target-operating-cash-flow", "target-capital-expenditures"
+      ]
+    },
+    "revenue_breakdown_or_note": {
+      "description": "Revenue split, deferred-revenue disclosure, or other note-level revenue detail rather than a standard statement row.",
+      "expected_path": "Note or disaggregation table extraction with its own units and periods.",
+      "case_ids": [
+        "lowes-source-revenue", "lowes-protection-plan-revenue",
+        "starbucks-company-operated-revenue", "starbucks-licensed-store-revenue", "starbucks-other-revenue"
+      ]
+    },
+    "operating_metric_or_segment_table": {
+      "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+      "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+        "case_ids": [
+        "lowes-largest-merchandise-division", "lowes-geographic-sales", "lowes-roic", "lowes-store-count", "lowes-texas-stores", "lowes-quarterly-comparable-sales",
+        "starbucks-global-store-count", "starbucks-segment-store-count",
+        "target-total-store-count"
+      ]
+    },
+    "derived_metric": {
+      "description": "A derived ratio or share, either explicitly disclosed or calculated from component facts.",
+      "expected_path": "Find an explicitly disclosed figure or extract component facts, calculate, and verify.",
+      "case_ids": ["starbucks-company-operated-revenue-share"]
+    },
+    "narrative_or_composite": {
+      "description": "A multi-part explanation assembled from narrative disclosures and more than one reported measure.",
+      "expected_path": "Retrieve relevant narrative evidence and verify each measure and claim separately.",
+      "case_ids": ["lowes-comparable-sales-drivers"]
+    }
+  }
+}

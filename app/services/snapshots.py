@@ -12,6 +12,7 @@ from app.schemas.answers import AnswerResponse, ResearchResponse
 from app.schemas.research_agent import AgentContext
 from app.schemas.research_workflow import ResearchAnswerResponse
 from app.services.document_store import Document, DocumentStore
+from app.services.progress import announce
 from app.services.reconciliation import Reconciliation, reconcile
 from app.services.research import research_document, research_reports
 
@@ -75,8 +76,11 @@ def capture(
             if provider == "local"
             else os.getenv("OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
         )
+    elif provider == "vertex":
+        settings["model"] = os.getenv("VERTEX_MODEL", "")
     if retrieval in ("vector", "hybrid"):
         settings["embedding"] = os.getenv("LOCAL_EMBEDDING_MODEL", "nomic-embed-text")
+    announce("Fingerprinting PDFs and reconciling statements")
     filings = [
         FilingRecord(
             document_id=d.document_id,
@@ -97,6 +101,7 @@ def capture(
         from app.services.research_agent import run_research_agent
         from app.services.research_agent_tools import ResearchAgentToolRegistry
 
+        announce("Starting the research agent")
         agent = run_research_agent(
             AgentContext(question=question, document_ids=[documents[0].document_id]),
             ResearchAgentToolRegistry(store),
@@ -147,11 +152,13 @@ def capture(
         )
         agent_steps = [f"Agent turns: {agent.turns}", f"Tool failures: {len(agent.failures)}"]
     else:
+        announce("Analyzing the selected reports")
         result = (
             research_document(documents[0], question)
             if len(documents) == 1
             else research_reports(documents, question)
         )
+    announce("Preparing the answer and source record")
     steps = [f"{d.filename} · {len(d.checks)} reconciliation outcomes" for d in filings]
     if mode == "agent":
         steps.extend(agent_steps)

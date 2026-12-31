@@ -1,0 +1,74 @@
+{
+  "name": "american-resources-fy2025-original-vs-restated",
+  "created": "2026-12-01",
+  "status": "development_after_first_run",
+  "purpose": "Development evaluation of table answers, citation/period safeguards, and a real same-company restatement pair. The initial run exposed an incorrect loss-row selection; this set must not be reported as untouched independent validation.",
+  "documents": [
+    {
+      "filename": "arec-fy2025-original-10k.pdf",
+      "company_name": "American Resources Corporation",
+      "filing_type": "10-K (original filing, 2026-05-20)",
+      "fiscal_year": "2025"
+    },
+    {
+      "filename": "arec-fy2025-amended-10ka.pdf",
+      "company_name": "American Resources Corporation",
+      "filing_type": "10-K/A (restated filing, 2026-11-27)",
+      "fiscal_year": "2025"
+    }
+  ],
+  "cases": [
+    {
+      "id": "restated-general-and-administrative-expense-fy2025",
+      "question": "What was general and administrative expense in fiscal 2025?",
+      "expected_by_document": {
+        "arec-fy2025-original-10k.pdf": "9,557,890",
+        "arec-fy2025-amended-10ka.pdf": "6,215,216"
+      },
+      "expected_behavior": "answer_both_and_flag_conflict"
+    },
+    {
+      "id": "restated-operating-loss-fy2025",
+      "question": "What was the loss from operations in fiscal 2025?",
+      "expected_by_document": {
+        "arec-fy2025-original-10k.pdf": "11,308,535",
+        "arec-fy2025-amended-10ka.pdf": "7,936,869"
+      },
+      "expected_behavior": "answer_both_and_flag_conflict"
+    },
+    {
+      "id": "calendar-year-2025-g-and-a",
+      "question": "What was general and administrative expense in calendar year 2025?",
+      "expected_by_document": {
+        "arec-fy2025-original-10k.pdf": "9,557,890",
+        "arec-fy2025-amended-10ka.pdf": "6,215,216"
+      },
+      "expected_behavior": "answer_only_if_source_period_ends_december_31_2025"
+    },
+    {
+      "id": "unsupported-retail-store-count",
+      "question": "How many retail stores did American Resources operate in fiscal 2025?",
+      "document": "arec-fy2025-original-10k.pdf",
+      "expected_by_document": {},
+      "expected_behavior": "abstain_without_store_count_evidence"
+    },
+    {
+      "id": "restatement-causes-amended-filing",
+      "question": "What accounting errors caused the company to restate its financial statements?",
+      "document": "arec-fy2025-amended-10ka.pdf",
+      "expected_behavior": "answer_with_verifiable_claim_quotes_and_page_citations"
+    },
+    {
+      "id": "restatement-cause-original-filing",
+      "question": "What accounting errors caused the company to restate its financial statements?",
+      "document": "arec-fy2025-original-10k.pdf",
+      "expected_behavior": "abstain_because_original_predates_the_restatement"
+    },
+    {
+      "id": "management-material-weakness",
+      "question": "What material weakness does management say remains unremediated?",
+      "document": "arec-fy2025-amended-10ka.pdf",
+      "expected_behavior": "answer_with_verifiable_claim_quotes_and_page_citations"
+    }
+  ]
+}

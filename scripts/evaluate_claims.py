@@ -18,7 +18,7 @@ from app.services.table_answering import _positioned_year_table_answer
 
 def main() -> None:
     """Compare four page ranking strategies using the same table answerer."""
-    labels = Path("evaluation/m15.json").read_bytes()
+    labels = Path("evaluation/claims_cases.json").read_bytes()
     dataset = json.loads(labels)
     year = dataset["year"]
     rows = []

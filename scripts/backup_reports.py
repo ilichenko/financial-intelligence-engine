@@ -22,12 +22,18 @@ BACKUP_LIMIT = 7
 
 
 def backup() -> Path:
-    database_url = dotenv_values(PROJECT_DIR / ".env").get("DATABASE_URL")
+    file_settings = dotenv_values(PROJECT_DIR / ".env")
+    database_url = os.getenv("DATABASE_URL") or file_settings.get("DATABASE_URL")
     if not database_url:
         raise SystemExit("DATABASE_URL is missing from .env; no backup was created.")
     pg_dump = shutil.which("pg_dump")
     if not pg_dump:
         raise SystemExit("pg_dump was not found. Add PostgreSQL's bin directory to PATH.")
+
+    configured_uploads = os.getenv("REPORT_UPLOAD_DIR") or file_settings.get("REPORT_UPLOAD_DIR")
+    uploads_dir = Path(configured_uploads or UPLOADS_DIR)
+    if configured_uploads and not uploads_dir.is_dir():
+        raise SystemExit("The configured report directory is unavailable; no backup was created.")
 
     BACKUP_DIR.mkdir(parents=True, mode=0o700, exist_ok=True)
     BACKUP_DIR.chmod(0o700)
@@ -60,8 +66,8 @@ def backup() -> Path:
 
         with tarfile.open(temporary_dir / "archive.tar", "w") as archive:
             archive.add(dump_path, arcname="database.dump")
-            if UPLOADS_DIR.is_dir():
-                archive.add(UPLOADS_DIR, arcname="uploads")
+            if uploads_dir.is_dir():
+                archive.add(uploads_dir, arcname="uploads")
             manifest = json.dumps(
                 {"created_at_utc": timestamp, "contains": ["PostgreSQL dump", "uploads/ PDFs"]},
                 indent=2,

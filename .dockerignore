@@ -1,0 +1,10 @@
+*
+!pyproject.toml
+!app/
+!app/**
+!database/
+!database/**
+!scripts/
+!scripts/**
+**/__pycache__/
+**/*.pyc

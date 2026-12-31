@@ -21,7 +21,7 @@ def extract_structured_financial_facts(
 
 def _table_facts(table: PositionedYearTable, table_index: int) -> Iterator[StructuredFinancialFact]:
     for row_index, row in enumerate(table.rows, start=1):
-        metric = canonical_metric(row.label)
+        metric = canonical_metric(row.label, section=row.section)
         if metric is None:
             continue
         cells = (("amount", row.values_by_year), ("percentage", row.percentages_by_year or {}))

@@ -9,7 +9,37 @@ let activeRun = null;
 const slowWait = $("#long-wait");
 const pauseMotion = $("#pause-motion");
 const agentProgress = $("#agent-progress");
-const agentStages = ["Scope selected report", "Retrieve page-linked evidence", "Draft answer from evidence", "Verify claims and citations"];
+function activity(stage) {
+  const prior = agentProgress.lastElementChild;
+  prior?.classList.remove("active");
+  const row = el("li", stage, "active");
+  row.setAttribute("aria-current", "step");
+  prior?.removeAttribute("aria-current");
+  agentProgress.append(row);
+  agentProgress.hidden = false;
+
+}
+
+async function streamResearch(body, controller, url = "/research/snapshots/stream", onStage = activity) {
+  const response = await fetch(url, {...jsonBody(body), signal:controller.signal});
+  if (!response.ok) throw requestError(response.status, await response.json().catch(() => null));
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  while (true) {
+    const {value, done} = await reader.read();
+    if (done) throw new Error("The connection closed before a result arrived.");
+    if (controller.signal.aborted) throw controller.signal.reason;
+    const lines = (buffer + value).split("\n");
+    buffer = lines.pop();
+    for (const line of lines) {
+      const event = JSON.parse(line);
+      if (event.error) throw new Error(event.error);
+      if (event.record) return event.record;
+      if (event.stage) onStage(event.stage);
+    }
+  }
+}
+
 pauseMotion.onclick = () => {
   const paused = document.body.classList.toggle("motion-paused");
   pauseMotion.setAttribute("aria-pressed", String(paused));
@@ -35,6 +65,8 @@ function clearResult() {
   $("#follow-up").hidden = results.hidden = waiting.hidden = true;
   results.setAttribute("aria-busy", "false");
   results.replaceChildren();
+  $("#follow-up .plain")?.remove();
+  workspace.scrollTop = 0;
   statusText(researchStatus);
   question.readOnly = false;
 }
@@ -61,13 +93,17 @@ function renderEvidence(container, item) {
       if (wasOpen) return;
       pick.setAttribute("aria-expanded", "true");
       passages.append(link(`Open original PDF at page ${page}`, pathFor(item) + "/pdf#page=" + page));
-      for (const excerpt of excerpts) passages.append(el("blockquote", excerpt));
+      for (const excerpt of excerpts) {
+        const parsed = /^(parsed|matching parsed|reconstructed|document metadata)/i.test(excerpt);
+        passages.append(el("small", parsed ? "Extracted data · check original table" : "Retrieved passage"), el(parsed ? "p" : "blockquote", excerpt));
+      }
       if (!excerpts.size) passages.append(el("p", "No text excerpt was returned for this page."));
       revealContent(passages);
     };
     links.append(pick);
   }
   container.append(title, links, passages);
+  links.firstElementChild.click();
 }
 
 function renderCalculationDetails(container, trends) {
@@ -111,7 +147,22 @@ function renderStatement(container, statement) {
         cell.dataset.label = figures.querySelectorAll("thead th")[cell.cellIndex].textContent;
       }
     }
+    const magnitudes = trends.map(trend => {
+      const calc = trend.relative_calculation;
+      return calc?.result_unit === "%" ? Math.abs(Number(calc.result_value.replaceAll(",", ""))) : NaN;
+    });
+    const largest = Math.max(0, ...magnitudes.filter(Number.isFinite));
+    if (largest > 0) {
+      all("tbody tr", figures).forEach((row, i) => {
+        if (!Number.isFinite(magnitudes[i])) return;
+        const bar = el("span", "", "movement");
+        bar.setAttribute("aria-hidden", "true");
+        bar.style.setProperty("--amount", (100 * magnitudes[i] / largest) + "%");
+        row.lastElementChild.append(bar);
+      });
+    }
     container.append(figures);
+    if (largest > 0) container.append(el("small", "Bars compare the size of relative changes within this report. Direction is shown by the sign."));
     container.append(el("small", "Change is calculated. Percentages in parentheses are relative to the earlier value."));
     renderCalculationDetails(container, trends);
   }
@@ -123,7 +174,13 @@ function renderStatement(container, statement) {
     }
     container.append(checks);
   }
-  for (const note of notes) container.append(el("p", note, "note"));
+  const checks = disclosure("Statement checks");
+  for (const note of notes) {
+    const line = el("p", note, "note");
+    if (/· .+: match$/i.test(note)) checks.append(line);
+    else container.append(line);
+  }
+  if (checks.childElementCount > 1) container.append(checks);
   if (explanation) {
     container.append(el("h4", explanation_verified ? "Quote-verified explanation" : "Explanation not verified"),
       el("p", explanation, explanation_verified ? "answer" : "notice"));
@@ -141,9 +198,26 @@ function renderReport(report, data) {
   heading.append(el("h3", identity(report)), el("span", verdict, rejected || limited ? "caution" : "supported"));
   article.append(heading);
   if (report.company_name) article.append(el("small", report.filename));
-  if (report.statement) renderStatement(article, report.statement);
-  else article.append(el("p", report.answer, "answer"));
-  renderEvidence(article, report);
+  if (report.statement) {
+    const {explanation, explanation_verified, trends} = report.statement;
+    if (explanation && !explanation_verified) article.append(el("p", "Cause not verified. The figures alone do not explain why they changed.", "notice"));
+    if (trends.length) article.append(el("h4", "Reported figures & calculated changes"));
+    renderStatement(article, report.statement);
+  }
+  else {
+    article.append(el("h4", rejected ? "Evidence limit" : "Research response"));
+    article.append(el("p", report.answer, "answer"));
+    if (report.method || data.method) article.append(el("small", "Method · " + (report.method || data.method)));
+  }
+  if (rejected) article.append(el("p", "Try specifying a fiscal year or selecting another filing.", "notice"));
+  if (report.sources?.length) {
+    const inspect = el("button", "Inspect cited passages →");
+    inspect.onclick = () => {
+      $(".brief-nav").children[1].click();
+      $(".brief-nav").children[1].focus();
+    };
+    article.append(inspect);
+  }
   results.append(article);
 }
 
@@ -152,6 +226,12 @@ function renderResults(data, chosen, prompt, duration) {
   heading.id = "results-heading";
   heading.tabIndex = -1;
   results.replaceChildren(heading);
+  const reportsUsed = data.reports || [data];
+  const pages = reportsUsed.reduce((n, report) => n + new Set((report.sources || []).map(s => s.page_number)).size, 0);
+  results.append(el("small", chosen.length + (chosen.length === 1 ? " report" : " reports") + " · " + pages + (pages === 1 ? " cited page" : " cited pages") + " · " + duration));
+  const navigation = el("nav", "", "brief-nav");
+  navigation.setAttribute("aria-label", "View research");
+  results.append(navigation);
   for (const conflict of data.conflicts || []) {
     const warning = el("div", "", "notice");
     warning.append(el("strong", `Conflicting ${conflict.metric} · ${identity(conflict)}`),
@@ -192,17 +272,39 @@ function renderResults(data, chosen, prompt, duration) {
   }
   if (data.run_id) trace.append(el("small", "Run ID " + data.run_id));
   results.append(trace);
+  const evidence = el("section");
+  for (const item of items) {
+    evidence.append(el("h3", identity(item)));
+    if (item.sources?.length) renderEvidence(evidence, item);
+    else evidence.append(el("p","No cited pages. Try a more specific question or choose another report."));
+  }
+  results.append(evidence);
+  for (const [label, target] of [["Answer", "answer"], ["Evidence", "source"], ["Audit trail", "audit"]]) {
+    const tab = el("button", label);
+    tab.onclick = () => {
+      for (const child of all("button",navigation)) child.setAttribute("aria-pressed", String(child === tab));
+      for (const child of [...results.children].slice(3)) {
+        const group = child === evidence ? "source" : child === trace || child.classList.contains("audit") ? "audit" : "answer";
+        child.hidden = group !== target;
+      }
+      trace.open = target === "audit";
+      revealContent(results);
+    };
+    navigation.append(tab);
+  }
+  navigation.firstElementChild.click();
   if (items.some(item => item.statement)) {
     const full = disclosure("Full written answer");
     full.append(el("p", data.answer, "answer"));
     results.append(full);
   }
-  $("#research-form").hidden = true;
+  $("#overview").hidden = true;
   $("#follow-up").hidden = results.hidden = false;
   results.setAttribute("aria-busy", "false");
   if (!main.inert && !$("dialog[open]")) {
     heading.focus({preventScroll:true});
-    main.scrollIntoView({block:"start"});
+    workspace.scrollTop = 0;
+    workspace.scrollIntoView({block:"start"});
   }
 }
 
@@ -211,65 +313,193 @@ function clockText(start) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function showReview(data, report) {
+  if (!data.pending && data.outcome === "approved" && data.answer_result) {
+    const answer = data.answer_result;
+    renderResults({...answer, reports:[{...report, ...answer}]}, [report], data.question, "reviewed");
+
+    if (data.supervisor_history?.length) {
+      const plan = disclosure("Supervisor decisions");
+      const steps = el("ol", "", "supervisor-steps");
+      for (const step of data.supervisor_history) {
+        const row = el("li");
+        row.append(el("strong", step.next_agent),
+          el("small", step.fallback ? "Python fallback" : "Workflow decision"),
+          el("p", step.objective));
+        steps.append(row);
+      }
+      plan.append(steps);
+      results.append(plan);
+    }
+    statusText(researchStatus, "Approval saved. Review the research result and its sources.");
+    return;
+  }
+  const heading = el("h2", data.pending ? "Evidence review required" : `Review ${data.outcome}`);
+  heading.id = "results-heading";
+  heading.tabIndex = -1;
+  results.replaceChildren(heading, el("p", data.question || ""));
+  workspace.scrollTop = 0;
+  $("#desk-state").textContent = data.pending ? "Review" : "Reviewed";
+  if (!data.pending) {
+    const message = data.outcome === "approved" ? "Your approval was saved." :
+      data.outcome === "rejected" ? "Your rejection was saved." :
+      "Your decision was saved. Some evidence remains unresolved.";
+    results.append(el("p", message, "review-confirmation"));
+    if (data.answer_error) results.append(el("p", data.answer_error, "notice"));
+    if (data.review_decision?.reason) {
+      results.append(el("p", `Reason: ${data.review_decision.reason}`));
+    }
+    const evidence = disclosure(`Reviewed evidence (${(data.sources || []).length})`);
+    for (const source of data.sources || []) {
+      const link = el("a", `Open PDF · page ${source.page_number}`);
+      link.href = `${pathFor(report)}/pdf#page=${source.page_number}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      evidence.append(link, el("p", source.excerpt));
+    }
+    results.append(evidence);
+    $("#overview").hidden = true;
+    $("#follow-up").hidden = results.hidden = false;
+    statusText(researchStatus, message);
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:"start"});
+    return;
+  }
+  const groups = new Map();
+  for (const source of data.sources || []) {
+    if (!groups.has(source.page_number)) groups.set(source.page_number, new Set());
+    groups.get(source.page_number).add(source.excerpt);
+  }
+  const decision = el("div", "", "decision");
+  const reason = el("input");
+  reason.maxLength = 1000;
+  reason.required = true;
+  reason.placeholder = "Brief reason (required)";
+  reason.setAttribute("aria-label", "Decision reason (required)");
+  decision.append(reason);
+  if (data.requires_review) results.append(el("p", "Unresolved evidence remains. Approval does not verify unsupported claims.", "notice"));
+  results.append(el("small", identity(report) + " · Approve to continue with this evidence, or reject to end the review."), decision);
+  for (const [page, excerpts] of [...groups].sort(([a],[b]) => a-b)) {
+    const group = disclosure("PDF page " + page + " · " + excerpts.size + (excerpts.size === 1 ? " passage" : " passages"));
+    group.append(link("Open original page ↗", pathFor(report) + "/pdf#page=" + page));
+    for (const text of excerpts) group.append(el("blockquote", text));
+    results.append(group);
+  }
+  if (!groups.size) results.append(el("p","No passages returned. Reject or try another question."));
+  {
+    for (const approved of [true, false]) {
+      const button = el("button", approved ? "Approve" : "Reject", approved ? "primary" : "secondary");
+      button.onclick = async () => {
+        if (!reason.value.trim()) { reason.value = ""; reason.reportValidity(); return; }
+        const buttons = all("button", results);
+        buttons.forEach(item => item.disabled = true);
+        const progress = el("div", approved ? "Saving approval and preparing the research result…" : "Saving rejection…", "notice");
+        progress.setAttribute("role", "status");
+        decision.append(progress);
+        reason.disabled = true;
+        library.inert = true;
+        $("#follow-up").inert = true;
+        $("header").inert = true;
+        try {
+          const stages = el("ol");
+          progress.append(stages);
+          const updated = await streamResearch(
+            {approved, reason:reason.value.trim()}, new AbortController(),
+            `/research/reviews/${encodeURIComponent(data.thread_id)}/decision/stream`,
+            stage => { stages.append(el("li", stage)); },
+          );
+          showReview(updated, report);
+          $("#desk-state").textContent = "Reviewed";
+        } catch (error) {
+          statusText(researchStatus, error.message, true);
+          progress.remove();
+          const recover = el("button", "Check saved review", "secondary");
+          decision.append(recover);
+          recover.onclick = async () => {
+            recover.disabled = true;
+            try {
+              const saved = await request(`/research/reviews/${encodeURIComponent(data.thread_id)}`);
+              if (!saved.pending || !saved.review_decision) {
+                showReview(saved, report);
+                const restoredReason = results.querySelector(".decision input");
+                if (restoredReason) restoredReason.value = reason.value;
+              } else {
+                statusText(researchStatus, "Research is still pending. Check the saved review again shortly.");
+              }
+            } catch (recoveryError) {
+              statusText(researchStatus, recoveryError.message, true);
+            } finally {
+              recover.disabled = false;
+            }
+          };
+        } finally {
+          library.inert = false;
+          $("#follow-up").inert = false;
+          $("header").inert = false;
+        }
+      };
+      button.disabled = approved && !groups.size;
+      decision.append(button);
+    }
+  }
+  $("#overview").hidden = true;
+  $("#follow-up").hidden = results.hidden = false;
+  workspace.scrollIntoView({block:"start"});
+}
+
 $("#research-form").onsubmit = async event => {
   event.preventDefault();
   const prompt = question.value.trim();
   if (activeRun || $("#ask-button").disabled || prompt.length < 3) return;
   const chosen = currentReports();
-  const url = "/research/snapshots";
+  const reviewFirst = $("#request-review").checked;
+  clearResult();
   const body = {
     document_ids:chosen.map(item => item.document_id),
     question:prompt,
-    mode: $("#agent-mode").checked ? "agent" : "standard",
+    mode: !comparing() && $("#agent-mode").checked ? "agent" : "standard",
   };
-  clearResult();
   const controller = new AbortController();
   activeRun = controller;
   const start = performance.now();
-  if ($("#agent-mode").checked) {
-    agentProgress.hidden = false;
-    $("#agent-progress-note").hidden = false;
-    agentProgress.replaceChildren(...agentStages.map((label, index) => {
-      const item = el("li", label);
-      item.dataset.stage = String(index);
-      if (index === 0) item.classList.add("active");
-      return item;
-    }));
-  }
-  const timer = setInterval(() => {
-    $("#elapsed").textContent = clockText(start);
-    if (!agentProgress.hidden) {
-      const active = Math.min(agentStages.length - 1, Math.floor((performance.now() - start) / 7000));
-      all("li", agentProgress).forEach((item, index) => {
-        item.classList.toggle("active", index === active);
-        item.classList.toggle("pending", index > active);
-      });
-    }
-    if (!slowWait.textContent && performance.now() - start >= 20000) {
-      slowWait.textContent = "Still working. Larger reports and local models can take longer. You can stop waiting and keep your question.";
-    }
-  }, 1000);
-  controller.signal.addEventListener("abort", () => clearInterval(timer), {once:true});
-  $("#elapsed").textContent = "0:00";
-  $("#working-scope").textContent = chosen.map(identity).join("  /  ");
+  $("#agent-progress-note").hidden = reviewFirst;
+  $("#waiting-heading").textContent = reviewFirst ? "Evidence review" : "Analyzing your question";
+  $("#working-scope").nextElementSibling.textContent = reviewFirst ? "This workflow returns the evidence together." : "";
+  if (reviewFirst) activity("Preparing evidence for your review");
+  else activity("Sending your question");
+  const timer = setTimeout(() => {
+    slowWait.textContent = "Still working. You can stop waiting and keep your question.";
+  }, 20000);
+  controller.signal.addEventListener("abort", () => clearTimeout(timer), {once:true});
+  $("#working-scope").textContent = chosen.map(identity).join("  /  ") + " · " + prompt;
   workspace.classList.add("compact", "running");
+  workspace.scrollTop = 0;
   waiting.hidden = false;
   results.setAttribute("aria-busy", "true");
   question.readOnly = true;
   updateScope();
   statusText(researchStatus, "Research in progress.");
-  main.scrollIntoView({block:"start"});
+  workspace.scrollIntoView({block:"start"});
   try {
-    const data = await request(url, {...jsonBody(body), signal:controller.signal});
+    if (reviewFirst) {
+      const review = await streamResearch({document_id:chosen[0].document_id, question:prompt}, controller, "/research/reviews/stream");
+      if (activeRun !== controller) return;
+      showReview(review, chosen[0]);
+      statusText(researchStatus, "Evidence ready for review.");
+      return;
+    }
+    const data = await streamResearch(body, controller);
     if (activeRun !== controller) return;
     showSnapshot(data, clockText(start));
+    workspace.scrollTop = 0;
     statusText(researchStatus, "Research complete. Review the answer and its evidence.");
   } catch (error) {
     if (activeRun !== controller) return;
     statusText(researchStatus, error.message + " Your question is saved here. Try again.", true);
   } finally {
-    clearInterval(timer);
+    clearTimeout(timer);
     if (activeRun === controller) {
+      if (results.hidden) workspace.classList.remove("compact");
       activeRun = null;
       slowWait.textContent = "";
       waiting.hidden = true;
@@ -286,7 +516,8 @@ for (const action of all("#follow-up button")) {
     clearResult();
     if (action.id === "new") question.value = "";
     updateScope();
-    question.focus();
+    if (action.id === "new") question.focus();
+    else workspace.focus();
   };
 }
 
@@ -305,12 +536,12 @@ question.onkeydown = event => {
 };
 for (const suggestion of all("#suggestions button")) {
   suggestion.onclick = () => {
-    question.value = suggestion.textContent;
+    question.value = suggestion.textContent.trim();
     updateScope();
     question.focus();
   };
 }
-loadLibrary();
+
 
 function showSnapshot(record, duration, verified, replay = []) {
   renderResults(record.result, record.filings, record.question, duration);
@@ -356,7 +587,10 @@ function showSnapshot(record, duration, verified, replay = []) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  results.append(review, save);
+  review.classList.add("audit");
+  review.hidden = true;
+  results.append(review);
+  $("#follow-up").append(save);
 }
 
 $("#open-run").onclick = () => $("#run-file").click();
@@ -368,6 +602,9 @@ $("#run-file").onchange = async event => {
     const raw = JSON.parse(await file.text());
     const data = await request("/research/snapshots/reopen", jsonBody(raw));
     clearResult();
+    $("#overview").hidden = true;
+    workspace.classList.add("compact");
+    $("#desk-state").textContent = "Saved run";
     question.value = data.snapshot.question;
     showSnapshot(data.snapshot, "saved run", data.verified_documents, data.replay);
   } catch (error) {

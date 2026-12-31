@@ -1,0 +1,3633 @@
+{
+  "dataset": "apple-and-six-prior-reports-vector-search-pilot-2026-12-04",
+  "dataset_role": "retrieval development expansion",
+  "k": 3,
+  "notes": [
+    "Expanded with six reports and questions reused from earlier labeled project evaluations; development data, not an independent holdout.",
+    "Vector and hybrid runs use the configured local embedding model; the first run may create missing report embeddings.",
+    "Unanswerable false-positive rate measures whether any page was retrieved; no abstention threshold is applied.",
+    "Reports loaded from prior evaluation datasets use in-process vector search because they are not saved app reports; the two Apple reports exercise PostgreSQL pgvector search."
+  ],
+  "providers": {
+    "bm25": {
+      "k": 3,
+      "retrieval_provider": "bm25",
+      "score_note": "BM25 scores are raw ranking values, not probabilities or calibrated confidence.",
+      "case_count": 39,
+      "answerable_case_count": 25,
+      "unanswerable_case_count": 14,
+      "recall_at_k": 0.48,
+      "mrr_at_k": 0.3,
+      "hit_rate_at_k": 0.48,
+      "unanswerable_false_positive_rate": 1,
+      "threshold_sweep": [
+        {
+          "min_bm25_score": 0.0,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 0.5,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 1.0,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 1.5,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 2.0,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 2.5,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 3.0,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 4.0,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 1,
+          "unanswerable_abstention_rate": 0
+        },
+        {
+          "min_bm25_score": 5.0,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 0.9285714285714286,
+          "unanswerable_abstention_rate": 0.0714285714285714
+        },
+        {
+          "min_bm25_score": 6.0,
+          "recall_at_k": 0.48,
+          "mrr_at_k": 0.3,
+          "hit_rate_at_k": 0.48,
+          "unanswerable_false_positive_rate": 0.9285714285714286,
+          "unanswerable_abstention_rate": 0.0714285714285714
+        },
+        {
+          "min_bm25_score": 8.0,
+          "recall_at_k": 0.28,
+          "mrr_at_k": 0.16666666666666666,
+          "hit_rate_at_k": 0.28,
+          "unanswerable_false_positive_rate": 0.5714285714285714,
+          "unanswerable_abstention_rate": 0.4285714285714286
+        },
+        {
+          "min_bm25_score": 10.0,
+          "recall_at_k": 0.24,
+          "mrr_at_k": 0.14666666666666667,
+          "hit_rate_at_k": 0.24,
+          "unanswerable_false_positive_rate": 0.35714285714285715,
+          "unanswerable_abstention_rate": 0.6428571428571428
+        },
+        {
+          "min_bm25_score": 12.0,
+          "recall_at_k": 0.2,
+          "mrr_at_k": 0.10666666666666666,
+          "hit_rate_at_k": 0.2,
+          "unanswerable_false_positive_rate": 0.14285714285714285,
+          "unanswerable_abstention_rate": 0.8571428571428572
+        },
+        {
+          "min_bm25_score": 14.0,
+          "recall_at_k": 0.16,
+          "mrr_at_k": 0.09333333333333334,
+          "hit_rate_at_k": 0.16,
+          "unanswerable_false_positive_rate": 0.14285714285714285,
+          "unanswerable_abstention_rate": 0.8571428571428572
+        }
+      ],
+      "results": [
+        {
+          "case_id": "apple-fy2026-operating-cash-paraphrase",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much cash did ordinary business operations bring in?",
+          "expected_pages": [
+            39
+          ],
+          "retrieved_pages": [
+            11,
+            14,
+            21
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 11,
+              "retrieval_score": 6.524557
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 6.275788
+            },
+            {
+              "page_number": 21,
+              "retrieval_score": 6.045575
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of cash flows; the report labels this cash generated by operating activities."
+        },
+        {
+          "case_id": "apple-fy2026-product-development-spend",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much did Apple spend on creating and improving its products?",
+          "expected_pages": [
+            35
+          ],
+          "retrieved_pages": [
+            11,
+            15,
+            14
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 11,
+              "retrieval_score": 6.439665
+            },
+            {
+              "page_number": 15,
+              "retrieval_score": 6.300054
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 5.85251
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations; research and development expense."
+        },
+        {
+          "case_id": "apple-fy2026-services-sales",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much of annual sales came from services rather than products?",
+          "expected_pages": [
+            35,
+            42
+          ],
+          "retrieved_pages": [
+            45,
+            14,
+            11
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 45,
+              "retrieval_score": 9.462096
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 8.901891
+            },
+            {
+              "page_number": 11,
+              "retrieval_score": 8.309893
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations and disaggregated net sales table both show products and services."
+        },
+        {
+          "case_id": "apple-fy2026-china-sales",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much of Apple's sales came from the Chinese market?",
+          "expected_pages": [
+            56
+          ],
+          "retrieved_pages": [
+            11,
+            5,
+            14
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 11,
+              "retrieval_score": 5.668246
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 5.141874
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 5.014869
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Geographic net sales table; China includes Hong Kong and Taiwan."
+        },
+        {
+          "case_id": "apple-fy2026-undisclosed-unit-target",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "What fiscal 2030 iPhone unit sales target did Apple disclose?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            4,
+            27,
+            88
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 4,
+              "retrieval_score": 10.669319
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 9.750693
+            },
+            {
+              "page_number": 88,
+              "retrieval_score": 9.416855
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true,
+          "annotation_note": "No disclosed target was found in the report; retrieval should not imply that one exists."
+        },
+        {
+          "case_id": "apple-fy2025-operating-cash-paraphrase",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much cash did ordinary business operations bring in?",
+          "expected_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            15,
+            11,
+            13
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 15,
+              "retrieval_score": 5.914074
+            },
+            {
+              "page_number": 11,
+              "retrieval_score": 5.582537
+            },
+            {
+              "page_number": 13,
+              "retrieval_score": 5.575609
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of cash flows; the report labels this cash generated by operating activities."
+        },
+        {
+          "case_id": "apple-fy2025-product-development-spend",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much did Apple spend on creating and improving its products?",
+          "expected_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            13,
+            14,
+            11
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 13,
+              "retrieval_score": 8.140516
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 5.606021
+            },
+            {
+              "page_number": 11,
+              "retrieval_score": 4.994487
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations; research and development expense."
+        },
+        {
+          "case_id": "apple-fy2025-services-sales",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much of annual sales came from services rather than products?",
+          "expected_pages": [
+            32,
+            39
+          ],
+          "retrieved_pages": [
+            42,
+            13,
+            7
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 8.31041
+            },
+            {
+              "page_number": 13,
+              "retrieval_score": 7.507236
+            },
+            {
+              "page_number": 7,
+              "retrieval_score": 7.355731
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations and disaggregated net sales table both show products and services."
+        },
+        {
+          "case_id": "apple-fy2025-china-sales",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much of Apple's sales came from the Chinese market?",
+          "expected_pages": [
+            51
+          ],
+          "retrieved_pages": [
+            13,
+            5,
+            11
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 13,
+              "retrieval_score": 5.147468
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 4.257497
+            },
+            {
+              "page_number": 11,
+              "retrieval_score": 4.242864
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Geographic net sales table; China includes Hong Kong and Taiwan."
+        },
+        {
+          "case_id": "apple-fy2025-undisclosed-unit-target",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "What fiscal 2030 iPhone unit sales target did Apple disclose?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            39,
+            59,
+            24
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 39,
+              "retrieval_score": 9.778259
+            },
+            {
+              "page_number": 59,
+              "retrieval_score": 9.579566
+            },
+            {
+              "page_number": 24,
+              "retrieval_score": 9.453738
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true,
+          "annotation_note": "No disclosed target was found in the report; retrieval should not imply that one exists."
+        },
+        {
+          "case_id": "walmart-total-revenue",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What were Walmart’s total revenues for fiscal 2025?",
+          "expected_pages": [
+            55
+          ],
+          "retrieved_pages": [
+            81,
+            80,
+            41
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 81,
+              "retrieval_score": 8.598099
+            },
+            {
+              "page_number": 80,
+              "retrieval_score": 7.65827
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 6.696076
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-cash-flow-and-capex",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "How much net cash did Walmart generate from operating activities, and how much did it pay for property and equipment in fiscal 2025?",
+          "expected_pages": [
+            59
+          ],
+          "retrieved_pages": [
+            40,
+            45,
+            59
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 40,
+              "retrieval_score": 19.836559
+            },
+            {
+              "page_number": 45,
+              "retrieval_score": 16.2305
+            },
+            {
+              "page_number": 59,
+              "retrieval_score": 15.518999
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-us-segment-sales",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What were Walmart U.S. segment net sales in fiscal 2025?",
+          "expected_pages": [
+            42
+          ],
+          "retrieved_pages": [
+            43,
+            42,
+            66
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 8.321792
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 8.25771
+            },
+            {
+              "page_number": 66,
+              "retrieval_score": 7.730654
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-walmart-plus-member-count",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "How many paid Walmart+ members did Walmart have at the end of fiscal 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            59,
+            96,
+            46
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 59,
+              "retrieval_score": 7.095377
+            },
+            {
+              "page_number": 96,
+              "retrieval_score": 7.019463
+            },
+            {
+              "page_number": 46,
+              "retrieval_score": 6.923509
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "walmart-walmart-plus-churn",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What was Walmart+’s customer churn rate in fiscal 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            8,
+            37,
+            36
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 8,
+              "retrieval_score": 6.399991
+            },
+            {
+              "page_number": 37,
+              "retrieval_score": 5.988209
+            },
+            {
+              "page_number": 36,
+              "retrieval_score": 5.076779
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "jpmorgan-total-net-revenue",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was JPMorganChase’s total net revenue in 2025?",
+          "expected_pages": [
+            79
+          ],
+          "retrieved_pages": [
+            79,
+            337,
+            83
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 79,
+              "retrieval_score": 7.874028
+            },
+            {
+              "page_number": 337,
+              "retrieval_score": 6.561144
+            },
+            {
+              "page_number": 83,
+              "retrieval_score": 6.489607
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-cet1-ratio",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was the standardized common equity Tier 1 capital ratio at year-end 2025?",
+          "expected_pages": [
+            2
+          ],
+          "retrieved_pages": [
+            76,
+            2,
+            127
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 76,
+              "retrieval_score": 24.950631
+            },
+            {
+              "page_number": 2,
+              "retrieval_score": 24.620584
+            },
+            {
+              "page_number": 127,
+              "retrieval_score": 21.474968
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-deposits-year-end",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was JPMorganChase’s total deposits balance at December 31, 2025?",
+          "expected_pages": [
+            88
+          ],
+          "retrieved_pages": [
+            136,
+            347,
+            309
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 136,
+              "retrieval_score": 9.748353
+            },
+            {
+              "page_number": 347,
+              "retrieval_score": 8.169221
+            },
+            {
+              "page_number": 309,
+              "retrieval_score": 7.884264
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-chase-customer-churn",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was Chase’s customer churn rate in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            298,
+            172,
+            58
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 298,
+              "retrieval_score": 4.610138
+            },
+            {
+              "page_number": 172,
+              "retrieval_score": 4.596803
+            },
+            {
+              "page_number": 58,
+              "retrieval_score": 4.522996
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "jpmorgan-checking-average-balance",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was the average checking-account balance per JPMorganChase customer in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            20,
+            59,
+            55
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 20,
+              "retrieval_score": 11.760934
+            },
+            {
+              "page_number": 59,
+              "retrieval_score": 11.542306
+            },
+            {
+              "page_number": 55,
+              "retrieval_score": 10.256518
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "pfizer-total-revenue",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What were Pfizer’s total revenues in 2025?",
+          "expected_pages": [
+            58
+          ],
+          "retrieved_pages": [
+            43,
+            107,
+            13
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 4.118004
+            },
+            {
+              "page_number": 107,
+              "retrieval_score": 4.058227
+            },
+            {
+              "page_number": 13,
+              "retrieval_score": 3.783023
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-operating-cash-flow",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "How much cash did Pfizer provide from operating activities in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            62,
+            53,
+            106
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 62,
+              "retrieval_score": 6.425771
+            },
+            {
+              "page_number": 53,
+              "retrieval_score": 6.106524
+            },
+            {
+              "page_number": 106,
+              "retrieval_score": 6.081228
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-eliquis-revenue",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What was Eliquis revenue in 2025?",
+          "expected_pages": [
+            108
+          ],
+          "retrieved_pages": [
+            43,
+            12,
+            18
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 4.952492
+            },
+            {
+              "page_number": 12,
+              "retrieval_score": 4.514039
+            },
+            {
+              "page_number": 18,
+              "retrieval_score": 4.512647
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-eliquis-units",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "How many units of Eliquis did Pfizer sell worldwide in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            43,
+            41,
+            10
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 6.538519
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 6.399921
+            },
+            {
+              "page_number": 10,
+              "retrieval_score": 6.194844
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "pfizer-product-gross-margin",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What was Eliquis’s gross margin percentage in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            12,
+            46,
+            43
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 12,
+              "retrieval_score": 9.142681
+            },
+            {
+              "page_number": 46,
+              "retrieval_score": 8.051845
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 6.434827
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "tesla-total-revenue",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "What was Tesla’s total revenue in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            53,
+            96,
+            41
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 53,
+              "retrieval_score": 6.635743
+            },
+            {
+              "page_number": 96,
+              "retrieval_score": 6.358877
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 6.344586
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-energy-growth-driver",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "What primarily drove Tesla’s 2025 energy generation and storage revenue growth, and what partly offset it?",
+          "expected_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            42,
+            41,
+            45
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 17.498798
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 14.820545
+            },
+            {
+              "page_number": 45,
+              "retrieval_score": 12.559147
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-rd-expense",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How much did Tesla spend on research and development in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            91,
+            42,
+            90
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 91,
+              "retrieval_score": 7.004152
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 6.939862
+            },
+            {
+              "page_number": 90,
+              "retrieval_score": 6.895062
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-robotaxi-ride-count",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How many paid Robotaxi rides did Tesla complete in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            18,
+            5,
+            27
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 18,
+              "retrieval_score": 9.545828
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 9.114192
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 8.391921
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "tesla-fsd-subscription-count",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How many paid Full Self-Driving subscriptions did Tesla have at year-end 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            5,
+            94,
+            6
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 5,
+              "retrieval_score": 19.745133
+            },
+            {
+              "page_number": 94,
+              "retrieval_score": 13.667936
+            },
+            {
+              "page_number": 6,
+              "retrieval_score": 11.929774
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cocacola-net-operating-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What were Coca-Cola’s net operating revenues in 2025?",
+          "expected_pages": [
+            63
+          ],
+          "retrieved_pages": [
+            47,
+            38,
+            63
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 47,
+              "retrieval_score": 8.58579
+            },
+            {
+              "page_number": 38,
+              "retrieval_score": 7.862517
+            },
+            {
+              "page_number": 63,
+              "retrieval_score": 7.819832
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-unit-case-volume",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "How many unit cases did the Coca-Cola system sell in 2025?",
+          "expected_pages": [
+            7
+          ],
+          "retrieved_pages": [
+            7,
+            46,
+            9
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 7,
+              "retrieval_score": 17.738593
+            },
+            {
+              "page_number": 46,
+              "retrieval_score": 15.428841
+            },
+            {
+              "page_number": 9,
+              "retrieval_score": 14.220759
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-fx-impact-operating-income",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "How did foreign exchange affect Coca-Cola’s consolidated operating income in 2025?",
+          "expected_pages": [
+            51
+          ],
+          "retrieved_pages": [
+            51,
+            60,
+            108
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 51,
+              "retrieval_score": 10.566097
+            },
+            {
+              "page_number": 60,
+              "retrieval_score": 9.450784
+            },
+            {
+              "page_number": 108,
+              "retrieval_score": 9.314088
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-coke-zero-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What was Coca-Cola Zero Sugar’s standalone revenue in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            5,
+            38,
+            68
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 5,
+              "retrieval_score": 14.481571
+            },
+            {
+              "page_number": 38,
+              "retrieval_score": 10.943379
+            },
+            {
+              "page_number": 68,
+              "retrieval_score": 10.309253
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cocacola-india-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What were Coca-Cola’s net operating revenues from India in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            47,
+            49,
+            46
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 47,
+              "retrieval_score": 11.762512
+            },
+            {
+              "page_number": 49,
+              "retrieval_score": 9.688881
+            },
+            {
+              "page_number": 46,
+              "retrieval_score": 9.198698
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cisco-net-income-fy2025",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income for fiscal 2025?",
+          "expected_pages": [
+            76
+          ],
+          "retrieved_pages": [
+            60,
+            76,
+            114
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 60,
+              "retrieval_score": 6.808231
+            },
+            {
+              "page_number": 76,
+              "retrieval_score": 6.785794
+            },
+            {
+              "page_number": 114,
+              "retrieval_score": 6.501461
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "cisco-supply-manufacturing-risks",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What manufacturing, inventory, and supplier factors does Cisco identify as business risks?",
+          "expected_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            30,
+            64,
+            29
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 30,
+              "retrieval_score": 13.786723
+            },
+            {
+              "page_number": 64,
+              "retrieval_score": 12.941884
+            },
+            {
+              "page_number": 29,
+              "retrieval_score": 12.786814
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "false_positive": false
+        },
+        {
+          "case_id": "cisco-calendar-year-mismatch",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income for calendar year 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            112,
+            108,
+            60
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 112,
+              "retrieval_score": 7.211118
+            },
+            {
+              "page_number": 108,
+              "retrieval_score": 6.62823
+            },
+            {
+              "page_number": 60,
+              "retrieval_score": 6.537401
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cisco-future-quarter-mismatch",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income in Q1 2026?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            95,
+            60,
+            96
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 95,
+              "retrieval_score": 7.45924
+            },
+            {
+              "page_number": 60,
+              "retrieval_score": 7.06195
+            },
+            {
+              "page_number": 96,
+              "retrieval_score": 6.56955
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        }
+      ]
+    },
+    "vector": {
+      "k": 3,
+      "retrieval_provider": "vector",
+      "score_note": "Cosine similarities are ranking values, not probabilities.",
+      "case_count": 39,
+      "answerable_case_count": 25,
+      "unanswerable_case_count": 14,
+      "recall_at_k": 0.48,
+      "mrr_at_k": 0.32,
+      "hit_rate_at_k": 0.48,
+      "unanswerable_false_positive_rate": 1,
+      "threshold_sweep": [],
+      "results": [
+        {
+          "case_id": "apple-fy2026-operating-cash-paraphrase",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much cash did ordinary business operations bring in?",
+          "expected_pages": [
+            39
+          ],
+          "retrieved_pages": [
+            30,
+            39,
+            50
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 30,
+              "retrieval_score": 0.661848
+            },
+            {
+              "page_number": 39,
+              "retrieval_score": 0.649044
+            },
+            {
+              "page_number": 50,
+              "retrieval_score": 0.644429
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false,
+          "annotation_note": "Statement of cash flows; the report labels this cash generated by operating activities."
+        },
+        {
+          "case_id": "apple-fy2026-product-development-spend",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much did Apple spend on creating and improving its products?",
+          "expected_pages": [
+            35
+          ],
+          "retrieved_pages": [
+            35,
+            30,
+            39
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 35,
+              "retrieval_score": 0.760863
+            },
+            {
+              "page_number": 30,
+              "retrieval_score": 0.740499
+            },
+            {
+              "page_number": 39,
+              "retrieval_score": 0.71918
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations; research and development expense."
+        },
+        {
+          "case_id": "apple-fy2026-services-sales",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much of annual sales came from services rather than products?",
+          "expected_pages": [
+            35,
+            42
+          ],
+          "retrieved_pages": [
+            29,
+            30,
+            41
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 29,
+              "retrieval_score": 0.718304
+            },
+            {
+              "page_number": 30,
+              "retrieval_score": 0.711175
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 0.697679
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations and disaggregated net sales table both show products and services."
+        },
+        {
+          "case_id": "apple-fy2026-china-sales",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much of Apple's sales came from the Chinese market?",
+          "expected_pages": [
+            56
+          ],
+          "retrieved_pages": [
+            35,
+            28,
+            42
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 35,
+              "retrieval_score": 0.757396
+            },
+            {
+              "page_number": 28,
+              "retrieval_score": 0.741294
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 0.731381
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Geographic net sales table; China includes Hong Kong and Taiwan."
+        },
+        {
+          "case_id": "apple-fy2026-undisclosed-unit-target",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "What fiscal 2030 iPhone unit sales target did Apple disclose?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            42,
+            29,
+            27
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 0.71825
+            },
+            {
+              "page_number": 29,
+              "retrieval_score": 0.713012
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 0.701535
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true,
+          "annotation_note": "No disclosed target was found in the report; retrieval should not imply that one exists."
+        },
+        {
+          "case_id": "apple-fy2025-operating-cash-paraphrase",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much cash did ordinary business operations bring in?",
+          "expected_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            27,
+            36,
+            32
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 27,
+              "retrieval_score": 0.658027
+            },
+            {
+              "page_number": 36,
+              "retrieval_score": 0.647533
+            },
+            {
+              "page_number": 32,
+              "retrieval_score": 0.633885
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false,
+          "annotation_note": "Statement of cash flows; the report labels this cash generated by operating activities."
+        },
+        {
+          "case_id": "apple-fy2025-product-development-spend",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much did Apple spend on creating and improving its products?",
+          "expected_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            32,
+            36,
+            27
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 32,
+              "retrieval_score": 0.76082
+            },
+            {
+              "page_number": 36,
+              "retrieval_score": 0.718352
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 0.716788
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations; research and development expense."
+        },
+        {
+          "case_id": "apple-fy2025-services-sales",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much of annual sales came from services rather than products?",
+          "expected_pages": [
+            32,
+            39
+          ],
+          "retrieved_pages": [
+            26,
+            27,
+            38
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 26,
+              "retrieval_score": 0.713044
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 0.709701
+            },
+            {
+              "page_number": 38,
+              "retrieval_score": 0.682126
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations and disaggregated net sales table both show products and services."
+        },
+        {
+          "case_id": "apple-fy2025-china-sales",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much of Apple's sales came from the Chinese market?",
+          "expected_pages": [
+            51
+          ],
+          "retrieved_pages": [
+            32,
+            27,
+            25
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 32,
+              "retrieval_score": 0.758743
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 0.73971
+            },
+            {
+              "page_number": 25,
+              "retrieval_score": 0.736064
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Geographic net sales table; China includes Hong Kong and Taiwan."
+        },
+        {
+          "case_id": "apple-fy2025-undisclosed-unit-target",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "What fiscal 2030 iPhone unit sales target did Apple disclose?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            26,
+            24,
+            39
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 26,
+              "retrieval_score": 0.722304
+            },
+            {
+              "page_number": 24,
+              "retrieval_score": 0.704849
+            },
+            {
+              "page_number": 39,
+              "retrieval_score": 0.702236
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true,
+          "annotation_note": "No disclosed target was found in the report; retrieval should not imply that one exists."
+        },
+        {
+          "case_id": "walmart-total-revenue",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What were Walmart’s total revenues for fiscal 2025?",
+          "expected_pages": [
+            55
+          ],
+          "retrieved_pages": [
+            42,
+            43,
+            82
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 0.852671
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 0.821297
+            },
+            {
+              "page_number": 82,
+              "retrieval_score": 0.816437
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-cash-flow-and-capex",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "How much net cash did Walmart generate from operating activities, and how much did it pay for property and equipment in fiscal 2025?",
+          "expected_pages": [
+            59
+          ],
+          "retrieved_pages": [
+            42,
+            38,
+            43
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 0.825199
+            },
+            {
+              "page_number": 38,
+              "retrieval_score": 0.792716
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 0.782445
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-us-segment-sales",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What were Walmart U.S. segment net sales in fiscal 2025?",
+          "expected_pages": [
+            42
+          ],
+          "retrieved_pages": [
+            43,
+            42,
+            9
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 0.85496
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 0.842648
+            },
+            {
+              "page_number": 9,
+              "retrieval_score": 0.835077
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-walmart-plus-member-count",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "How many paid Walmart+ members did Walmart have at the end of fiscal 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            42,
+            82,
+            43
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 0.784319
+            },
+            {
+              "page_number": 82,
+              "retrieval_score": 0.7824
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 0.764184
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "walmart-walmart-plus-churn",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What was Walmart+’s customer churn rate in fiscal 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            42,
+            41,
+            43
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 0.762364
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 0.748462
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 0.747872
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "jpmorgan-total-net-revenue",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was JPMorganChase’s total net revenue in 2025?",
+          "expected_pages": [
+            79
+          ],
+          "retrieved_pages": [
+            5,
+            78,
+            83
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 5,
+              "retrieval_score": 0.838681
+            },
+            {
+              "page_number": 78,
+              "retrieval_score": 0.804578
+            },
+            {
+              "page_number": 83,
+              "retrieval_score": 0.79504
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-cet1-ratio",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was the standardized common equity Tier 1 capital ratio at year-end 2025?",
+          "expected_pages": [
+            2
+          ],
+          "retrieved_pages": [
+            127,
+            126,
+            13
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 127,
+              "retrieval_score": 0.789777
+            },
+            {
+              "page_number": 126,
+              "retrieval_score": 0.74661
+            },
+            {
+              "page_number": 13,
+              "retrieval_score": 0.735553
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-deposits-year-end",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was JPMorganChase’s total deposits balance at December 31, 2025?",
+          "expected_pages": [
+            88
+          ],
+          "retrieved_pages": [
+            317,
+            78,
+            136
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 317,
+              "retrieval_score": 0.786307
+            },
+            {
+              "page_number": 78,
+              "retrieval_score": 0.782106
+            },
+            {
+              "page_number": 136,
+              "retrieval_score": 0.776107
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-chase-customer-churn",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was Chase’s customer churn rate in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            56,
+            55,
+            54
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 56,
+              "retrieval_score": 0.771948
+            },
+            {
+              "page_number": 55,
+              "retrieval_score": 0.743427
+            },
+            {
+              "page_number": 54,
+              "retrieval_score": 0.731066
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "jpmorgan-checking-average-balance",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was the average checking-account balance per JPMorganChase customer in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            81,
+            78,
+            5
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 81,
+              "retrieval_score": 0.771733
+            },
+            {
+              "page_number": 78,
+              "retrieval_score": 0.768298
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 0.765347
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "pfizer-total-revenue",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What were Pfizer’s total revenues in 2025?",
+          "expected_pages": [
+            58
+          ],
+          "retrieved_pages": [
+            37,
+            58,
+            36
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 37,
+              "retrieval_score": 0.851886
+            },
+            {
+              "page_number": 58,
+              "retrieval_score": 0.819201
+            },
+            {
+              "page_number": 36,
+              "retrieval_score": 0.801677
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-operating-cash-flow",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "How much cash did Pfizer provide from operating activities in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            37,
+            58,
+            36
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 37,
+              "retrieval_score": 0.806919
+            },
+            {
+              "page_number": 58,
+              "retrieval_score": 0.785897
+            },
+            {
+              "page_number": 36,
+              "retrieval_score": 0.774511
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-eliquis-revenue",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What was Eliquis revenue in 2025?",
+          "expected_pages": [
+            108
+          ],
+          "retrieved_pages": [
+            43,
+            37,
+            109
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 0.708261
+            },
+            {
+              "page_number": 37,
+              "retrieval_score": 0.70696
+            },
+            {
+              "page_number": 109,
+              "retrieval_score": 0.694963
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-eliquis-units",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "How many units of Eliquis did Pfizer sell worldwide in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            37,
+            36,
+            109
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 37,
+              "retrieval_score": 0.747707
+            },
+            {
+              "page_number": 36,
+              "retrieval_score": 0.716937
+            },
+            {
+              "page_number": 109,
+              "retrieval_score": 0.71608
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "pfizer-product-gross-margin",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What was Eliquis’s gross margin percentage in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            37,
+            43,
+            44
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 37,
+              "retrieval_score": 0.702877
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 0.687352
+            },
+            {
+              "page_number": 44,
+              "retrieval_score": 0.674769
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "tesla-total-revenue",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "What was Tesla’s total revenue in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            53,
+            54,
+            52
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 53,
+              "retrieval_score": 0.81548
+            },
+            {
+              "page_number": 54,
+              "retrieval_score": 0.778011
+            },
+            {
+              "page_number": 52,
+              "retrieval_score": 0.77389
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-energy-growth-driver",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "What primarily drove Tesla’s 2025 energy generation and storage revenue growth, and what partly offset it?",
+          "expected_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            34,
+            41,
+            53
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 34,
+              "retrieval_score": 0.757618
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 0.755308
+            },
+            {
+              "page_number": 53,
+              "retrieval_score": 0.739701
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-rd-expense",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How much did Tesla spend on research and development in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            53,
+            52,
+            42
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 53,
+              "retrieval_score": 0.746711
+            },
+            {
+              "page_number": 52,
+              "retrieval_score": 0.727471
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 0.722025
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-robotaxi-ride-count",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How many paid Robotaxi rides did Tesla complete in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            5,
+            34,
+            53
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 5,
+              "retrieval_score": 0.748111
+            },
+            {
+              "page_number": 34,
+              "retrieval_score": 0.740659
+            },
+            {
+              "page_number": 53,
+              "retrieval_score": 0.719551
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "tesla-fsd-subscription-count",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How many paid Full Self-Driving subscriptions did Tesla have at year-end 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            5,
+            53,
+            14
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 5,
+              "retrieval_score": 0.76271
+            },
+            {
+              "page_number": 53,
+              "retrieval_score": 0.75128
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 0.735252
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cocacola-net-operating-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What were Coca-Cola’s net operating revenues in 2025?",
+          "expected_pages": [
+            63
+          ],
+          "retrieved_pages": [
+            51,
+            63,
+            66
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 51,
+              "retrieval_score": 0.824678
+            },
+            {
+              "page_number": 63,
+              "retrieval_score": 0.819714
+            },
+            {
+              "page_number": 66,
+              "retrieval_score": 0.81584
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-unit-case-volume",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "How many unit cases did the Coca-Cola system sell in 2025?",
+          "expected_pages": [
+            7
+          ],
+          "retrieved_pages": [
+            47,
+            7,
+            46
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 47,
+              "retrieval_score": 0.865096
+            },
+            {
+              "page_number": 7,
+              "retrieval_score": 0.819239
+            },
+            {
+              "page_number": 46,
+              "retrieval_score": 0.746936
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-fx-impact-operating-income",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "How did foreign exchange affect Coca-Cola’s consolidated operating income in 2025?",
+          "expected_pages": [
+            51
+          ],
+          "retrieved_pages": [
+            108,
+            51,
+            64
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 108,
+              "retrieval_score": 0.805818
+            },
+            {
+              "page_number": 51,
+              "retrieval_score": 0.800019
+            },
+            {
+              "page_number": 64,
+              "retrieval_score": 0.798338
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-coke-zero-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What was Coca-Cola Zero Sugar’s standalone revenue in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            51,
+            38,
+            37
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 51,
+              "retrieval_score": 0.735779
+            },
+            {
+              "page_number": 38,
+              "retrieval_score": 0.718738
+            },
+            {
+              "page_number": 37,
+              "retrieval_score": 0.713079
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cocacola-india-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What were Coca-Cola’s net operating revenues from India in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            49,
+            108,
+            51
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 49,
+              "retrieval_score": 0.783255
+            },
+            {
+              "page_number": 108,
+              "retrieval_score": 0.782434
+            },
+            {
+              "page_number": 51,
+              "retrieval_score": 0.77758
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cisco-net-income-fy2025",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income for fiscal 2025?",
+          "expected_pages": [
+            76
+          ],
+          "retrieved_pages": [
+            114,
+            49,
+            61
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 114,
+              "retrieval_score": 0.774371
+            },
+            {
+              "page_number": 49,
+              "retrieval_score": 0.745502
+            },
+            {
+              "page_number": 61,
+              "retrieval_score": 0.729031
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "cisco-supply-manufacturing-risks",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What manufacturing, inventory, and supplier factors does Cisco identify as business risks?",
+          "expected_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            48,
+            58,
+            31
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 48,
+              "retrieval_score": 0.768159
+            },
+            {
+              "page_number": 58,
+              "retrieval_score": 0.765877
+            },
+            {
+              "page_number": 31,
+              "retrieval_score": 0.760275
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "cisco-calendar-year-mismatch",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income for calendar year 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            114,
+            49,
+            76
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 114,
+              "retrieval_score": 0.740392
+            },
+            {
+              "page_number": 49,
+              "retrieval_score": 0.737993
+            },
+            {
+              "page_number": 76,
+              "retrieval_score": 0.719693
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cisco-future-quarter-mismatch",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income in Q1 2026?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            114,
+            76,
+            60
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 114,
+              "retrieval_score": 0.707287
+            },
+            {
+              "page_number": 76,
+              "retrieval_score": 0.704449
+            },
+            {
+              "page_number": 60,
+              "retrieval_score": 0.703199
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        }
+      ]
+    },
+    "hybrid": {
+      "k": 3,
+      "retrieval_provider": "hybrid",
+      "score_note": "Hybrid reciprocal-rank fusion scores are ranking values, not probabilities.",
+      "case_count": 39,
+      "answerable_case_count": 25,
+      "unanswerable_case_count": 14,
+      "recall_at_k": 0.52,
+      "mrr_at_k": 0.3,
+      "hit_rate_at_k": 0.52,
+      "unanswerable_false_positive_rate": 1,
+      "threshold_sweep": [],
+      "results": [
+        {
+          "case_id": "apple-fy2026-operating-cash-paraphrase",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much cash did ordinary business operations bring in?",
+          "expected_pages": [
+            39
+          ],
+          "retrieved_pages": [
+            8,
+            11,
+            32
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 8,
+              "retrieval_score": 0.028309
+            },
+            {
+              "page_number": 11,
+              "retrieval_score": 0.028298
+            },
+            {
+              "page_number": 32,
+              "retrieval_score": 0.027864
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of cash flows; the report labels this cash generated by operating activities."
+        },
+        {
+          "case_id": "apple-fy2026-product-development-spend",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much did Apple spend on creating and improving its products?",
+          "expected_pages": [
+            35
+          ],
+          "retrieved_pages": [
+            30,
+            5,
+            13
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 30,
+              "retrieval_score": 0.029828
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 0.028485
+            },
+            {
+              "page_number": 13,
+              "retrieval_score": 0.028446
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations; research and development expense."
+        },
+        {
+          "case_id": "apple-fy2026-services-sales",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much of annual sales came from services rather than products?",
+          "expected_pages": [
+            35,
+            42
+          ],
+          "retrieved_pages": [
+            45,
+            41,
+            29
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 45,
+              "retrieval_score": 0.031099
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 0.031025
+            },
+            {
+              "page_number": 29,
+              "retrieval_score": 0.030679
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations and disaggregated net sales table both show products and services."
+        },
+        {
+          "case_id": "apple-fy2026-china-sales",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "How much of Apple's sales came from the Chinese market?",
+          "expected_pages": [
+            56
+          ],
+          "retrieved_pages": [
+            35,
+            55,
+            42
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 35,
+              "retrieval_score": 0.029052
+            },
+            {
+              "page_number": 55,
+              "retrieval_score": 0.028958
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 0.02886
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Geographic net sales table; China includes Hong Kong and Taiwan."
+        },
+        {
+          "case_id": "apple-fy2026-undisclosed-unit-target",
+          "document": "10K-Q4-2026-as-filed.pdf",
+          "question": "What fiscal 2030 iPhone unit sales target did Apple disclose?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            27,
+            4,
+            29
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 27,
+              "retrieval_score": 0.032002
+            },
+            {
+              "page_number": 4,
+              "retrieval_score": 0.031319
+            },
+            {
+              "page_number": 29,
+              "retrieval_score": 0.031281
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true,
+          "annotation_note": "No disclosed target was found in the report; retrieval should not imply that one exists."
+        },
+        {
+          "case_id": "apple-fy2025-operating-cash-paraphrase",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much cash did ordinary business operations bring in?",
+          "expected_pages": [
+            36
+          ],
+          "retrieved_pages": [
+            15,
+            36,
+            28
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 15,
+              "retrieval_score": 0.030282
+            },
+            {
+              "page_number": 36,
+              "retrieval_score": 0.028629
+            },
+            {
+              "page_number": 28,
+              "retrieval_score": 0.027651
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false,
+          "annotation_note": "Statement of cash flows; the report labels this cash generated by operating activities."
+        },
+        {
+          "case_id": "apple-fy2025-product-development-spend",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much did Apple spend on creating and improving its products?",
+          "expected_pages": [
+            32
+          ],
+          "retrieved_pages": [
+            27,
+            32,
+            5
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 27,
+              "retrieval_score": 0.029958
+            },
+            {
+              "page_number": 32,
+              "retrieval_score": 0.028893
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 0.028543
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false,
+          "annotation_note": "Statement of operations; research and development expense."
+        },
+        {
+          "case_id": "apple-fy2025-services-sales",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much of annual sales came from services rather than products?",
+          "expected_pages": [
+            32,
+            39
+          ],
+          "retrieved_pages": [
+            7,
+            27,
+            38
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 7,
+              "retrieval_score": 0.031258
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 0.031054
+            },
+            {
+              "page_number": 38,
+              "retrieval_score": 0.031025
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Statement of operations and disaggregated net sales table both show products and services."
+        },
+        {
+          "case_id": "apple-fy2025-china-sales",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "How much of Apple's sales came from the Chinese market?",
+          "expected_pages": [
+            51
+          ],
+          "retrieved_pages": [
+            50,
+            5,
+            26
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 50,
+              "retrieval_score": 0.029911
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 0.029828
+            },
+            {
+              "page_number": 26,
+              "retrieval_score": 0.029437
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false,
+          "annotation_note": "Geographic net sales table; China includes Hong Kong and Taiwan."
+        },
+        {
+          "case_id": "apple-fy2025-undisclosed-unit-target",
+          "document": "_10-K-2025-As-Filed.pdf",
+          "question": "What fiscal 2030 iPhone unit sales target did Apple disclose?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            39,
+            24,
+            26
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 39,
+              "retrieval_score": 0.032266
+            },
+            {
+              "page_number": 24,
+              "retrieval_score": 0.032002
+            },
+            {
+              "page_number": 26,
+              "retrieval_score": 0.031545
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true,
+          "annotation_note": "No disclosed target was found in the report; retrieval should not imply that one exists."
+        },
+        {
+          "case_id": "walmart-total-revenue",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What were Walmart’s total revenues for fiscal 2025?",
+          "expected_pages": [
+            55
+          ],
+          "retrieved_pages": [
+            25,
+            41,
+            55
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 25,
+              "retrieval_score": 0.019001
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 0.031498
+            },
+            {
+              "page_number": 55,
+              "retrieval_score": 0.03101
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-cash-flow-and-capex",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "How much net cash did Walmart generate from operating activities, and how much did it pay for property and equipment in fiscal 2025?",
+          "expected_pages": [
+            59
+          ],
+          "retrieved_pages": [
+            51,
+            59,
+            81
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 51,
+              "retrieval_score": 0.018964
+            },
+            {
+              "page_number": 59,
+              "retrieval_score": 0.031498
+            },
+            {
+              "page_number": 81,
+              "retrieval_score": 0.030536
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-us-segment-sales",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What were Walmart U.S. segment net sales in fiscal 2025?",
+          "expected_pages": [
+            42
+          ],
+          "retrieved_pages": [
+            25,
+            41,
+            43
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 25,
+              "retrieval_score": 0.022634
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 0.029857
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 0.032787
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "walmart-walmart-plus-member-count",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "How many paid Walmart+ members did Walmart have at the end of fiscal 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            42,
+            96,
+            43
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 0.030679
+            },
+            {
+              "page_number": 96,
+              "retrieval_score": 0.030622
+            },
+            {
+              "page_number": 43,
+              "retrieval_score": 0.030366
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "walmart-walmart-plus-churn",
+          "document": "Walmart Inc. FY2025 10-K — https://corporate.walmart.com/content/dam/corporate/documents/newsroom/2025/04/24/walmart-releases-2025-annual-report-and-proxy-statement/walmart-inc-2025-annual-report.pdf",
+          "question": "What was Walmart+’s customer churn rate in fiscal 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            41,
+            42,
+            37
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 41,
+              "retrieval_score": 0.031514
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 0.031319
+            },
+            {
+              "page_number": 37,
+              "retrieval_score": 0.031054
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "jpmorgan-total-net-revenue",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was JPMorganChase’s total net revenue in 2025?",
+          "expected_pages": [
+            79
+          ],
+          "retrieved_pages": [
+            75,
+            83,
+            79
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 75,
+              "retrieval_score": 0.008026
+            },
+            {
+              "page_number": 83,
+              "retrieval_score": 0.031746
+            },
+            {
+              "page_number": 79,
+              "retrieval_score": 0.032018
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-cet1-ratio",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was the standardized common equity Tier 1 capital ratio at year-end 2025?",
+          "expected_pages": [
+            2
+          ],
+          "retrieved_pages": [
+            127,
+            126,
+            128
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 127,
+              "retrieval_score": 0.032266
+            },
+            {
+              "page_number": 126,
+              "retrieval_score": 0.031514
+            },
+            {
+              "page_number": 128,
+              "retrieval_score": 0.03101
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-deposits-year-end",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was JPMorganChase’s total deposits balance at December 31, 2025?",
+          "expected_pages": [
+            88
+          ],
+          "retrieved_pages": [
+            136,
+            347,
+            135
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 136,
+              "retrieval_score": 0.032266
+            },
+            {
+              "page_number": 347,
+              "retrieval_score": 0.030415
+            },
+            {
+              "page_number": 135,
+              "retrieval_score": 0.029877
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "jpmorgan-chase-customer-churn",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was Chase’s customer churn rate in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            55,
+            58,
+            54
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 55,
+              "retrieval_score": 0.031754
+            },
+            {
+              "page_number": 58,
+              "retrieval_score": 0.031025
+            },
+            {
+              "page_number": 54,
+              "retrieval_score": 0.030579
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "jpmorgan-checking-average-balance",
+          "document": "JPMorgan Chase & Co. 2025 Annual Report / Form 10-K — https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf",
+          "question": "What was the average checking-account balance per JPMorganChase customer in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            347,
+            136,
+            5
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 347,
+              "retrieval_score": 0.029877
+            },
+            {
+              "page_number": 136,
+              "retrieval_score": 0.029236
+            },
+            {
+              "page_number": 5,
+              "retrieval_score": 0.028694
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "pfizer-total-revenue",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What were Pfizer’s total revenues in 2025?",
+          "expected_pages": [
+            58
+          ],
+          "retrieved_pages": [
+            107,
+            45,
+            37
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 107,
+              "retrieval_score": 0.030835
+            },
+            {
+              "page_number": 45,
+              "retrieval_score": 0.030777
+            },
+            {
+              "page_number": 37,
+              "retrieval_score": 0.030679
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-operating-cash-flow",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "How much cash did Pfizer provide from operating activities in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            63,
+            53,
+            37
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 63,
+              "retrieval_score": 0.023342
+            },
+            {
+              "page_number": 53,
+              "retrieval_score": 0.031754
+            },
+            {
+              "page_number": 37,
+              "retrieval_score": 0.029907
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-eliquis-revenue",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What was Eliquis revenue in 2025?",
+          "expected_pages": [
+            108
+          ],
+          "retrieved_pages": [
+            43,
+            37,
+            18
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 0.032787
+            },
+            {
+              "page_number": 37,
+              "retrieval_score": 0.031054
+            },
+            {
+              "page_number": 18,
+              "retrieval_score": 0.030798
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "pfizer-eliquis-units",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "How many units of Eliquis did Pfizer sell worldwide in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            10,
+            44,
+            25
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 10,
+              "retrieval_score": 0.030798
+            },
+            {
+              "page_number": 44,
+              "retrieval_score": 0.030777
+            },
+            {
+              "page_number": 25,
+              "retrieval_score": 0.030331
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "pfizer-product-gross-margin",
+          "document": "Pfizer Inc. 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/78003/000007800326000038/pfe-ars2026.pdf",
+          "question": "What was Eliquis’s gross margin percentage in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            43,
+            12,
+            18
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 43,
+              "retrieval_score": 0.032002
+            },
+            {
+              "page_number": 12,
+              "retrieval_score": 0.030886
+            },
+            {
+              "page_number": 18,
+              "retrieval_score": 0.028718
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "tesla-total-revenue",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "What was Tesla’s total revenue in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            53,
+            52,
+            41
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 53,
+              "retrieval_score": 0.032787
+            },
+            {
+              "page_number": 52,
+              "retrieval_score": 0.031498
+            },
+            {
+              "page_number": 41,
+              "retrieval_score": 0.029762
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-energy-growth-driver",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "What primarily drove Tesla’s 2025 energy generation and storage revenue growth, and what partly offset it?",
+          "expected_pages": [
+            41
+          ],
+          "retrieved_pages": [
+            41,
+            34,
+            42
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 41,
+              "retrieval_score": 0.032258
+            },
+            {
+              "page_number": 34,
+              "retrieval_score": 0.031778
+            },
+            {
+              "page_number": 42,
+              "retrieval_score": 0.030886
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-rd-expense",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How much did Tesla spend on research and development in 2025?",
+          "expected_pages": [
+            53
+          ],
+          "retrieved_pages": [
+            42,
+            53,
+            14
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 42,
+              "retrieval_score": 0.032002
+            },
+            {
+              "page_number": 53,
+              "retrieval_score": 0.031319
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 0.029911
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "tesla-robotaxi-ride-count",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How many paid Robotaxi rides did Tesla complete in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            5,
+            14,
+            27
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 5,
+              "retrieval_score": 0.032522
+            },
+            {
+              "page_number": 14,
+              "retrieval_score": 0.030331
+            },
+            {
+              "page_number": 27,
+              "retrieval_score": 0.029762
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "tesla-fsd-subscription-count",
+          "document": "Tesla, Inc. 2025 Form 10-K — https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
+          "question": "How many paid Full Self-Driving subscriptions did Tesla have at year-end 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            5,
+            60,
+            94
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 5,
+              "retrieval_score": 0.032787
+            },
+            {
+              "page_number": 60,
+              "retrieval_score": 0.029877
+            },
+            {
+              "page_number": 94,
+              "retrieval_score": 0.029462
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cocacola-net-operating-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What were Coca-Cola’s net operating revenues in 2025?",
+          "expected_pages": [
+            63
+          ],
+          "retrieved_pages": [
+            38,
+            63,
+            49
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 38,
+              "retrieval_score": 0.029116
+            },
+            {
+              "page_number": 63,
+              "retrieval_score": 0.032002
+            },
+            {
+              "page_number": 49,
+              "retrieval_score": 0.03101
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-unit-case-volume",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "How many unit cases did the Coca-Cola system sell in 2025?",
+          "expected_pages": [
+            7
+          ],
+          "retrieved_pages": [
+            7,
+            46,
+            47
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 7,
+              "retrieval_score": 0.032522
+            },
+            {
+              "page_number": 46,
+              "retrieval_score": 0.032002
+            },
+            {
+              "page_number": 47,
+              "retrieval_score": 0.031778
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-fx-impact-operating-income",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "How did foreign exchange affect Coca-Cola’s consolidated operating income in 2025?",
+          "expected_pages": [
+            51
+          ],
+          "retrieved_pages": [
+            38,
+            51,
+            108
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 38,
+              "retrieval_score": 0.026257
+            },
+            {
+              "page_number": 51,
+              "retrieval_score": 0.032522
+            },
+            {
+              "page_number": 108,
+              "retrieval_score": 0.032266
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "false_positive": false
+        },
+        {
+          "case_id": "cocacola-coke-zero-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What was Coca-Cola Zero Sugar’s standalone revenue in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            38,
+            68,
+            63
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 38,
+              "retrieval_score": 0.032258
+            },
+            {
+              "page_number": 68,
+              "retrieval_score": 0.030579
+            },
+            {
+              "page_number": 63,
+              "retrieval_score": 0.029877
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cocacola-india-revenue",
+          "document": "The Coca-Cola Company 2025 Form 10-K — https://www.sec.gov/Archives/edgar/data/21344/000110465926028252/tm263575d2_ars.pdf",
+          "question": "What were Coca-Cola’s net operating revenues from India in 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            38,
+            49,
+            108
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 38,
+              "retrieval_score": 0.02781
+            },
+            {
+              "page_number": 49,
+              "retrieval_score": 0.032522
+            },
+            {
+              "page_number": 108,
+              "retrieval_score": 0.031754
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cisco-net-income-fy2025",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income for fiscal 2025?",
+          "expected_pages": [
+            76
+          ],
+          "retrieved_pages": [
+            114,
+            60,
+            76
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 114,
+              "retrieval_score": 0.032266
+            },
+            {
+              "page_number": 60,
+              "retrieval_score": 0.032018
+            },
+            {
+              "page_number": 76,
+              "retrieval_score": 0.031281
+            }
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "false_positive": false
+        },
+        {
+          "case_id": "cisco-supply-manufacturing-risks",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What manufacturing, inventory, and supplier factors does Cisco identify as business risks?",
+          "expected_pages": [
+            29
+          ],
+          "retrieved_pages": [
+            64,
+            31,
+            58
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 64,
+              "retrieval_score": 0.031514
+            },
+            {
+              "page_number": 31,
+              "retrieval_score": 0.031025
+            },
+            {
+              "page_number": 58,
+              "retrieval_score": 0.030835
+            }
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0,
+          "false_positive": false
+        },
+        {
+          "case_id": "cisco-calendar-year-mismatch",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income for calendar year 2025?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            114,
+            60,
+            76
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 114,
+              "retrieval_score": 0.032018
+            },
+            {
+              "page_number": 60,
+              "retrieval_score": 0.031498
+            },
+            {
+              "page_number": 76,
+              "retrieval_score": 0.031258
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        },
+        {
+          "case_id": "cisco-future-quarter-mismatch",
+          "document": "Cisco Systems, Inc. FY2025 Form 10-K",
+          "question": "What was net income in Q1 2026?",
+          "expected_pages": [],
+          "retrieved_pages": [
+            60,
+            95,
+            76
+          ],
+          "retrieved_page_scores": [
+            {
+              "page_number": 60,
+              "retrieval_score": 0.032002
+            },
+            {
+              "page_number": 95,
+              "retrieval_score": 0.031545
+            },
+            {
+              "page_number": 76,
+              "retrieval_score": 0.031281
+            }
+          ],
+          "recall": null,
+          "reciprocal_rank": 0.0,
+          "false_positive": true
+        }
+      ]
+    }
+  }
+}

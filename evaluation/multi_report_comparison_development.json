@@ -1,0 +1,87 @@
+{
+  "name": "multi-report-comparison-development",
+  "status": "development; these reports were used while building the parser and comparison flow",
+  "reports": {
+    "target": "documents/validation/target-fy2025-annual-report.pdf",
+    "starbucks": "documents/validation/starbucks-fy2025-annual-report.pdf",
+    "lowes": "documents/validation/lowes-fy2025-annual-report.pdf"
+  },
+  "cases": [
+    {
+      "case_id": "target-lowes-net-sales-fy2025",
+      "document_ids": ["target", "lowes"],
+      "question": "Compare net sales in fiscal 2025.",
+      "expected_values": {"target": ["104780"], "lowes": ["83674"]},
+      "expected_difference": {"value": "21106", "unit": "million", "direction": "first_higher", "higher_report": "target"}
+    },
+    {
+      "case_id": "starbucks-target-revenue-alias-fy2025",
+      "document_ids": ["starbucks", "target"],
+      "question": "Compare net revenues in fiscal 2025.",
+      "expected_values": {"starbucks": ["37184.4"], "target": ["104780"]},
+      "expected_difference": null,
+      "expected_block_reason": "unparseable_value"
+    },
+    {
+      "case_id": "lowes-starbucks-revenue-alias-fy2025",
+      "document_ids": ["lowes", "starbucks"],
+      "question": "Compare net sales for fiscal year 2025.",
+      "expected_values": {"lowes": ["83674"], "starbucks": ["37184.4"]},
+      "expected_difference": {"value": "46489.6", "unit": "million", "direction": "first_higher", "higher_report": "lowes"}
+    },
+    {
+      "case_id": "target-lowes-two-year-values-no-single-delta",
+      "document_ids": ["target", "lowes"],
+      "question": "Compare net sales in fiscal 2024 and fiscal 2025.",
+      "expected_values": {"target": ["106566", "104780"], "lowes": ["86377", "83674"]},
+      "expected_difference": null,
+      "expected_block_reason": "unsupported_period"
+    },
+    {
+      "case_id": "target-lowes-quarter-not-in-annual-table",
+      "document_ids": ["target", "lowes"],
+      "question": "Compare net sales for Q1 2025.",
+      "expected_values": {"target": null, "lowes": null},
+      "expected_difference": null,
+      "expected_block_reason": "unsupported_period"
+    },
+    {
+      "case_id": "target-lowes-calendar-period-not-fiscal-period",
+      "document_ids": ["target", "lowes"],
+      "question": "Compare net sales in calendar year 2025.",
+      "expected_values": {"target": null, "lowes": null},
+      "expected_difference": null,
+      "expected_block_reason": "unsupported_period"
+    },
+    {
+      "case_id": "target-starbucks-unsupported-ebitda",
+      "document_ids": ["target", "starbucks"],
+      "question": "Compare EBITDA in fiscal 2025.",
+      "expected_values": {"target": null, "starbucks": null},
+      "expected_difference": null,
+      "expected_block_reason": "missing_evidence"
+    },
+    {
+      "case_id": "lowes-target-reversed-order-direction",
+      "document_ids": ["lowes", "target"],
+      "question": "Compare net revenues in fiscal 2025.",
+      "expected_values": {"lowes": ["83674"], "target": ["104780"]},
+      "expected_difference": {"value": "21106", "unit": "million", "direction": "second_higher", "higher_report": "target"}
+    },
+    {
+      "case_id": "target-lowes-net-income-alias-fy2025",
+      "document_ids": ["target", "lowes"],
+      "question": "Compare net income in fiscal 2025.",
+      "expected_values": {"target": ["3705"], "lowes": ["6957"]},
+      "expected_difference": {"value": "3252", "unit": "million", "direction": "second_higher", "higher_report": "lowes"}
+    },
+    {
+      "case_id": "target-starbucks-net-revenue-fy2023",
+      "document_ids": ["target", "starbucks"],
+      "question": "Compare net sales in fiscal 2023.",
+      "expected_values": {"target": ["107412"], "starbucks": ["35975.6"]},
+      "expected_difference": null,
+      "expected_block_reason": "unparseable_value"
+    }
+  ]
+}

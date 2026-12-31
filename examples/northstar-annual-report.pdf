@@ -1,0 +1,123 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 2
+/Kids [ 5 0 R 7 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+5 0 obj
+<<
+/Type /Page
+/Resources <<
+/Font <<
+/F1 4 0 R
+>>
+>>
+/MediaBox [ 0.0 0.0 612 792 ]
+/Parent 2 0 R
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 761
+>>
+stream
+BT /F1 24 Tf 1 0 0 1 50 730 Tm (Northstar Components) Tj ET
+BT /F1 16 Tf 1 0 0 1 50 692 Tm (Fictional annual report | FY 2025) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 632 Tm (This synthetic report is for software testing only.) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 596 Tm (Item 1. Business) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 568 Tm (Northstar manufactures components for industrial customers.) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 522 Tm (Item 1A. Risk Factors) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 494 Tm (Supply disruptions may raise component costs and delay shipments.) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 466 Tm (Competition may reduce demand and pressure selling prices.) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 420 Tm (Item 1B. Unresolved Staff Comments) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 392 Tm (None.) Tj ET
+endstream
+endobj
+7 0 obj
+<<
+/Type /Page
+/Resources <<
+/Font <<
+/F1 4 0 R
+>>
+>>
+/MediaBox [ 0.0 0.0 612 792 ]
+/Parent 2 0 R
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 1285
+>>
+stream
+BT /F1 18 Tf 1 0 0 1 50 730 Tm (Consolidated Statements of Income) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 694 Tm (\(USD in millions\)) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 660 Tm (Years ended December 31) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 630 Tm (2025) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 630 Tm (2024) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 592 Tm (Revenue) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 592 Tm (150) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 592 Tm (120) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 560 Tm (Cost of sales) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 560 Tm (90) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 560 Tm (75) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 528 Tm (Gross profit) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 528 Tm (60) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 528 Tm (45) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 496 Tm (Research and development) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 496 Tm (12) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 496 Tm (10) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 464 Tm (Selling, general and administrative) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 464 Tm (18) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 464 Tm (15) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 432 Tm (Operating income) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 432 Tm (30) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 432 Tm (20) Tj ET
+BT /F1 12 Tf 1 0 0 1 50 400 Tm (Net income) Tj ET
+BT /F1 12 Tf 1 0 0 1 365 400 Tm (24) Tj ET
+BT /F1 12 Tf 1 0 0 1 475 400 Tm (16) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000054 00000 n 
+0000000119 00000 n 
+0000000168 00000 n 
+0000000238 00000 n 
+0000000370 00000 n 
+0000001182 00000 n 
+0000001314 00000 n 
+trailer
+<<
+/Size 9
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+2651
+%%EOF

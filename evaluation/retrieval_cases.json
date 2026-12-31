@@ -1,0 +1,60 @@
+{
+  "documents": [
+    {
+      "document_id": "fictional-sample",
+      "source": "Synthetic sample annual report (fictional)",
+      "pages": [
+        {
+          "page_number": 1,
+          "text": "Northstar Components is a fictional manufacturer. Revenue grew during the year, supported by demand from industrial customers."
+        },
+        {
+          "page_number": 2,
+          "text": "Operating profit increased from 120 million euros to 138 million euros. The operating profit margin improved from 12.0 percent to 13.1 percent."
+        },
+        {
+          "page_number": 3,
+          "text": "Operating expenses rose after higher energy costs and employee compensation."
+        },
+        {
+          "page_number": 4,
+          "text": "The company identifies liquidity and supply chain disruption as principal business risks."
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "profitability-trend",
+      "question": "How did operating profit and profit margin change?",
+      "relevant_pages": [
+        2
+      ],
+      "document_id": "fictional-sample"
+    },
+    {
+      "case_id": "cost-increase",
+      "question": "Which operating expense rose because of higher energy costs?",
+      "relevant_pages": [
+        3
+      ],
+      "document_id": "fictional-sample"
+    },
+    {
+      "case_id": "risk-disclosure",
+      "question": "What liquidity and supply chain risks does the report identify?",
+      "relevant_pages": [
+        4
+      ],
+      "document_id": "fictional-sample"
+    },
+    {
+      "case_id": "unsupported-question",
+      "question": "What are the company's 2030 artificial intelligence product targets?",
+      "relevant_pages": [],
+      "document_id": "fictional-sample"
+    }
+  ],
+  "dataset_role": "development",
+  "dataset_note": "Use the fictional annual-report cases as a small smoke-test set. User-provided quarterly reports and report-derived cases have been removed."
+}

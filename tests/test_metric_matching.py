@@ -1,6 +1,15 @@
 from app.services.metric_matching import canonical_metric, metric_matches_question
 
 
+def test_per_share_section_cannot_be_classified_as_net_income() -> None:
+    assert canonical_metric("Net income", section="per_share") is None
+    assert canonical_metric("Net income") == "net income"
+    assert (
+        canonical_metric("Diluted earnings per share", section="per_share")
+        == "diluted earnings per share"
+    )
+
+
 def test_common_financial_statement_aliases_match() -> None:
     assert canonical_metric("Cost of revenues") == "cost of sales"
     assert metric_matches_question("What were cost of revenue in 2025?", "Cost of sales")

@@ -1,9 +1,14 @@
 """HTTP endpoints for uploading reports and asking questions."""
 
+import asyncio
+import json
+import logging
+from collections.abc import AsyncIterator
 from urllib.parse import quote
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile, status
+from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
@@ -25,7 +30,10 @@ from app.schemas.answers import (
 from app.schemas.research_workflow import ResearchAnswerResponse
 from app.services.financial_fact_extraction import extract_structured_financial_facts
 from app.services.metadata_detection import suggest_report_metadata
+from app.services.model_usage import collect_model_usage
+from app.services.observability import timed
 from app.services.pdf_reader import PdfReadError, extract_pdf_pages
+from app.services.progress import listener
 from app.services.reconciliation import Reconciliation, reconcile
 from app.services.report_fetcher import ReportFetchError, fetch_report_pdf
 from app.services.research import research_document, research_reports
@@ -353,3 +361,49 @@ def reopen_snapshot(record: dict[str, object]) -> dict[str, object]:
         if d.sha256 and pdf_hash(document_store, d.document_id) == d.sha256
     ]
     return {"snapshot": snapshot, "verified_documents": verified, "replay": replay(snapshot)}
+
+
+@router.post("/research/snapshots/stream", tags=["questions"])
+async def stream_snapshot(request: RunRequest) -> StreamingResponse:
+    """Stream phase starts followed by exactly one snapshot or safe error."""
+
+    async def events() -> AsyncIterator[str]:
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue[str | None] = asyncio.Queue()
+
+        def send(stage: str) -> None:
+            loop.call_soon_threadsafe(queue.put_nowait, stage)
+
+        async def run() -> Snapshot:
+            token = listener.set(send)
+            try:
+                send("Opening selected reports")
+                with collect_model_usage(), timed("research_execution"):
+                    return await run_in_threadpool(create_snapshot, request)
+            finally:
+                listener.reset(token)
+                queue.put_nowait(None)
+
+        task = asyncio.create_task(run())
+        try:
+            while (stage := await queue.get()) is not None:
+                yield json.dumps({"stage": stage}) + "\n"
+            record = await task
+            yield '{"record":' + record.model_dump_json() + "}\n"
+        except HTTPException as error:
+            yield json.dumps({"error": error.detail}) + "\n"
+        except Exception:
+            logging.getLogger(__name__).exception("Research stream failed")
+            yield (
+                json.dumps(
+                    {"error": "Research failed. Check the report database and model service."}
+                )
+                + "\n"
+            )
+        finally:
+            if not task.done():
+                task.cancel()
+
+    return StreamingResponse(
+        events(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"}
+    )

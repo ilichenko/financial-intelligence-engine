@@ -15,6 +15,7 @@ from app.schemas.research_workflow import (
 from app.services.answer_validation import ABSTENTION
 from app.services.document_store import Document
 from app.services.financial_table_parser import PositionedYearTable
+from app.services.progress import announce
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +131,7 @@ def run_report_research(
     ]
     tables = [table for page in document.pages for table in page.year_tables]
     try:
+        announce(f"Preparing an answer from {len(original_sources)} excerpts")
         response = answer_question(context.question, sources, tables)
     except Exception as exc:
         trace.append(
@@ -161,6 +163,7 @@ def run_report_research(
         )
     )
 
+    announce("Evaluating evidence and verification status")
     if "conflicting table evidence" in response.method.casefold():
         status: VerificationStatus = "partial"
         issues = [response.answer]

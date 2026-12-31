@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import os
-import tempfile
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -63,6 +62,7 @@ class PostgresDocumentStore:
 
     def __init__(self, database_url: str) -> None:
         self.database_url = database_url
+        self.upload_dir = Path(os.getenv("REPORT_UPLOAD_DIR", str(UPLOAD_DIR))).resolve()
 
     def add(
         self,
@@ -79,15 +79,16 @@ class PostgresDocumentStore:
             raise ValueError("The original PDF bytes are required for persistent storage.")
 
         document_id = str(uuid4())
-        stored_path = UPLOAD_DIR / f"{document_id}.pdf"
-        temporary_path = None
-        UPLOAD_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+        stored_path = self.upload_dir / f"{document_id}.pdf"
+        self.upload_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        created = False
         try:
-            descriptor, temporary_name = tempfile.mkstemp(dir=UPLOAD_DIR)
-            temporary_path = Path(temporary_name)
-            with os.fdopen(descriptor, "wb") as temporary_file:
-                temporary_file.write(pdf_contents)
-            temporary_path.replace(stored_path)
+            # Publish the database row only after closing the unique file. This also
+            # works on object-store mounts that do not support atomic rename.
+            descriptor = os.open(stored_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            created = True
+            with os.fdopen(descriptor, "wb") as stored_file:
+                stored_file.write(pdf_contents)
             with psycopg.connect(self.database_url) as connection:
                 connection.execute(
                     """INSERT INTO fie.reports (
@@ -120,9 +121,8 @@ class PostgresDocumentStore:
                     ],
                 )
         except Exception as exc:
-            if temporary_path is not None:
-                temporary_path.unlink(missing_ok=True)
-            stored_path.unlink(missing_ok=True)
+            if created:
+                stored_path.unlink(missing_ok=True)
             if isinstance(exc, psycopg.Error):
                 raise DocumentStoreUnavailableError(
                     "The report database is unavailable; start PostgreSQL and retry."
@@ -226,7 +226,7 @@ class PostgresDocumentStore:
                 if report is None:
                     return False
                 stored_path = Path(report[0])
-                if stored_path.resolve().parent != UPLOAD_DIR.resolve():
+                if stored_path.resolve().parent != self.upload_dir:
                     raise DocumentStoreUnavailableError(
                         "The stored PDF path is outside the reports upload directory."
                     )
@@ -261,7 +261,7 @@ class PostgresDocumentStore:
         if report is None:
             return None
         path = Path(report[1])
-        if path.resolve().parent != UPLOAD_DIR.resolve() or not path.is_file():
+        if path.resolve().parent != self.upload_dir or not path.is_file():
             return None
         try:
             return report[0], path.read_bytes()

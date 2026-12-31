@@ -5,6 +5,8 @@ import re
 from itertools import combinations
 from uuid import uuid4
 
+from pydantic import BaseModel
+
 from app.schemas.answers import (
     AnswerResponse,
     ClaimDecision,
@@ -50,6 +52,7 @@ from app.services.profitability_research import (
     is_cost_increase_question,
     research_profitability,
 )
+from app.services.progress import announce
 from app.services.question_answering import RetrievalProviderError, retrieve_sources
 from app.services.research_planner import plan_research
 from app.services.research_workflow import log_research_trace, run_report_research
@@ -81,6 +84,7 @@ def answer_for_document(
         if retrieval_query is None and is_risk_question(question):
             found = risk_sources(document, question, min(retrieval_limit, 3))
         else:
+            announce("Searching for relevant passages")
             found = retrieve_sources(document, retrieval_query or question, limit=retrieval_limit)
         if allowed_pages is not None:
             found = [source for source in found if source.page_number in allowed_pages]
@@ -91,6 +95,7 @@ def answer_for_document(
     verification_status: VerificationStatus = "rejected"
     workflow = None
     try:
+        announce("Researching the question against report passages")
         workflow = run_report_research(
             document,
             ResearchContext(question=question, document_ids=[document.document_id]),
@@ -151,8 +156,80 @@ def answer_for_document(
     )
 
 
+class DriverEvidence(BaseModel):
+    """Retrieved management discussion for later comparison with financial findings."""
+
+    pages: list[int]
+    evidence: AnswerResponse | None = None
+    retrieval_failed: bool = False
+
+
+def collect_driver_evidence(document: Document, question: str | None) -> DriverEvidence:
+    """Search management discussion independently of financial calculations."""
+    retrieval_failed = False
+    announce("Locating management commentary")
+    md_and_a_pages = management_discussion_pages(document)
+    if question and is_cost_increase_question(question):
+        driver_question = (
+            "In the MD&A results discussion, find the report's explanation, if any, for "
+            "the largest increasing expense line items identified in the financial "
+            "statement. Ignore Risk Factors and hypothetical statements. Return at most "
+            "two complete sentences copied verbatim from the source, with no paraphrase "
+            "or added claims. Set claim_evidence.claim and quote to the exact same source "
+            "sentence. Cite the source page. If no sentence directly explains an actual "
+            "change, abstain."
+        )
+        retrieval_query = (
+            "research and development sales and marketing general and administrative "
+            "amortization restructuring expenses increased primarily due to partially offset by"
+        )
+    else:
+        driver_question = (
+            "In the MD&A results discussion, find the report's explanation, if any, for the "
+            "latest year-over-year movement in gross margin, cost of sales, or operating "
+            "expenses. Ignore Risk Factors and hypothetical statements. Return at most two "
+            "complete sentences copied verbatim from the source, with no paraphrase or added "
+            "claims. For each answer sentence, set claim_evidence.claim to that exact sentence "
+            "and quote to the same exact sentence. Cite the source page. If no sentence directly "
+            "explains an actual change, abstain."
+        )
+        retrieval_query = (
+            "gross margin increased decreased primarily due to partially offset by "
+            "product mix tariff higher costs operating expenses"
+        )
+    try:
+        evidence = (
+            answer_for_document(
+                document,
+                driver_question,
+                source_limit=7,
+                retrieval_query=retrieval_query,
+                allowed_pages=md_and_a_pages,
+            )
+            if md_and_a_pages
+            else None
+        )
+    except RetrievalProviderError:
+        retrieval_failed = True
+        evidence = None
+    except (
+        MissingApiKeyError,
+        ProviderUnavailableError,
+        AnswerGenerationError,
+        UnsupportedProviderError,
+    ):
+        evidence = None
+
+    return DriverEvidence(
+        pages=sorted(md_and_a_pages), evidence=evidence, retrieval_failed=retrieval_failed
+    )
+
+
 def add_profitability_driver_analysis(
-    result: ResearchResponse, documents: list[Document], question: str | None = None
+    result: ResearchResponse,
+    documents: list[Document],
+    question: str | None = None,
+    prepared_evidence: dict[str, DriverEvidence] | None = None,
 ) -> ResearchResponse:
     """Add report-specific driver explanations only from verified source claims."""
     provider = os.getenv("AI_PROVIDER", "extractive").strip().lower()
@@ -180,58 +257,12 @@ def add_profitability_driver_analysis(
             review.trends = [
                 t for t, c in zip(review.trends, review.claims) if c.status == "supported"
             ]
-        retrieval_failed = False
-        md_and_a_pages = management_discussion_pages(document)
-        if question and is_cost_increase_question(question):
-            driver_question = (
-                "In the MD&A results discussion, find the report's explanation, if any, for "
-                "the largest increasing expense line items identified in the financial "
-                "statement. Ignore Risk Factors and hypothetical statements. Return at most "
-                "two complete sentences copied verbatim from the source, with no paraphrase "
-                "or added claims. Set claim_evidence.claim and quote to the exact same source "
-                "sentence. Cite the source page. If no sentence directly explains an actual "
-                "change, abstain."
-            )
-            retrieval_query = (
-                "research and development sales and marketing general and administrative "
-                "amortization restructuring expenses increased primarily due to partially offset by"
-            )
-        else:
-            driver_question = (
-                "In the MD&A results discussion, find the report's explanation, if any, for the "
-                "latest year-over-year movement in gross margin, cost of sales, or operating "
-                "expenses. Ignore Risk Factors and hypothetical statements. Return at most two "
-                "complete sentences copied verbatim from the source, with no paraphrase or added "
-                "claims. For each answer sentence, set claim_evidence.claim to that exact sentence "
-                "and quote to the same exact sentence. Cite the source page. If no sentence directly "
-                "explains an actual change, abstain."
-            )
-            retrieval_query = (
-                "gross margin increased decreased primarily due to partially offset by "
-                "product mix tariff higher costs operating expenses"
-            )
-        try:
-            evidence = (
-                answer_for_document(
-                    document,
-                    driver_question,
-                    source_limit=7,
-                    retrieval_query=retrieval_query,
-                    allowed_pages=md_and_a_pages,
-                )
-                if md_and_a_pages
-                else None
-            )
-        except RetrievalProviderError:
-            retrieval_failed = True
-            evidence = None
-        except (
-            MissingApiKeyError,
-            ProviderUnavailableError,
-            AnswerGenerationError,
-            UnsupportedProviderError,
-        ):
-            evidence = None
+        prepared = (prepared_evidence or {}).get(document.document_id)
+        if prepared is None:
+            prepared = collect_driver_evidence(document, question)
+        retrieval_failed = prepared.retrieval_failed
+        md_and_a_pages = set(prepared.pages)
+        evidence = prepared.evidence
 
         direct_quotes: list[SourceExcerpt] = []
         if not md_and_a_pages:
@@ -408,6 +439,7 @@ def _cross_report_narrative_answer(documents: list[Document], question: str) -> 
             ],
         )
 
+    announce("Drafting a comparison from retrieved passages")
     summary = generate_cross_report_summary(question, model_sources)
     mapped_sources = [
         original_sources[source.page_number]
@@ -482,87 +514,99 @@ def research_document(document: Document, question: str) -> ResearchAnswerRespon
     )
     if plan == "profitability":
         run_id = uuid4().hex[:12]
+        announce("Comparing fiscal periods and statement values")
         financial_result = research_profitability([document], question)
         base_report = financial_result.reports[0].model_copy()
         workflow = add_profitability_driver_analysis(financial_result, [document], question)
-        final_report = workflow.reports[0]
-        trace = [
-            WorkflowTraceEntry(
-                stage="financial_analysis",
-                decision="continue" if base_report.found_evidence else "stop",
-                evidence_pages=list(
-                    dict.fromkeys(source.page_number for source in base_report.sources)
-                ),
-                reason=(
-                    "Parsed statement values were available for the profitability analysis."
-                    if base_report.found_evidence
-                    else "No supported statement values were extracted."
-                ),
-            )
-        ]
-        financial_source_keys = {
-            (source.page_number, source.excerpt) for source in financial_result.sources
-        }
-        driver_sources = [
-            source
-            for source in workflow.sources
-            if (source.page_number, source.excerpt) not in financial_source_keys
-        ]
-        driver_outcome = workflow.method.rsplit("; ", 1)[-1]
-        trace.append(
-            WorkflowTraceEntry(
-                stage="driver_research",
-                decision="accept" if "quote-verified" in driver_outcome else "partial",
-                evidence_pages=list(dict.fromkeys(source.page_number for source in driver_sources)),
-                reason=driver_outcome,
-            )
-        )
-        conflicts = [
-            conflict
-            for conflict in financial_result.conflicts
-            if document.document_id in conflict.document_ids
-        ]
-        status: VerificationStatus = (
-            "rejected"
-            if not final_report.found_evidence
-            else "partial"
-            if conflicts
-            or not base_report.found_evidence
-            or (
-                final_report.statement
-                and any(c.status != "supported" for c in final_report.statement.claims)
-            )
-            else "accepted"
-        )
-        decisions_by_status: dict[VerificationStatus, WorkflowDecision] = {
-            "accepted": "accept",
-            "partial": "partial",
-            "rejected": "reject",
-        }
-        verification_decision = decisions_by_status[status]
-        trace.append(
-            WorkflowTraceEntry(
-                stage="verification",
-                decision=verification_decision,
-                evidence_pages=list(
-                    dict.fromkeys(source.page_number for source in final_report.sources)
-                ),
-                reason=workflow.method,
-            )
-        )
-        log_research_trace(run_id, document.document_id, trace)
-        return ResearchAnswerResponse(
-            answer=workflow.answer,
-            statement=final_report.statement,
-            conflicts=conflicts,
-            found_evidence=workflow.found_evidence,
-            sources=workflow.sources,
-            method=workflow.method,
-            status=status,
-            run_id=run_id,
-            trace=trace,
-        )
+        return profitability_answer(document, financial_result, workflow, base_report, run_id)
     return answer_for_document(document, question)
+
+
+def profitability_answer(
+    document: Document,
+    financial_result: ResearchResponse,
+    workflow: ResearchResponse,
+    base_report: ResearchReportAnswer,
+    run_id: str,
+) -> ResearchAnswerResponse:
+    """Combine financial and narrative findings into the report response."""
+    final_report = workflow.reports[0]
+    trace = [
+        WorkflowTraceEntry(
+            stage="financial_analysis",
+            decision="continue" if base_report.found_evidence else "stop",
+            evidence_pages=list(
+                dict.fromkeys(source.page_number for source in base_report.sources)
+            ),
+            reason=(
+                "Parsed statement values were available for the profitability analysis."
+                if base_report.found_evidence
+                else "No supported statement values were extracted."
+            ),
+        )
+    ]
+    financial_source_keys = {
+        (source.page_number, source.excerpt) for source in financial_result.sources
+    }
+    driver_sources = [
+        source
+        for source in workflow.sources
+        if (source.page_number, source.excerpt) not in financial_source_keys
+    ]
+    driver_outcome = workflow.method.rsplit("; ", 1)[-1]
+    trace.append(
+        WorkflowTraceEntry(
+            stage="driver_research",
+            decision="accept" if "quote-verified" in driver_outcome else "partial",
+            evidence_pages=list(dict.fromkeys(source.page_number for source in driver_sources)),
+            reason=driver_outcome,
+        )
+    )
+    conflicts = [
+        conflict
+        for conflict in financial_result.conflicts
+        if document.document_id in conflict.document_ids
+    ]
+    status: VerificationStatus = (
+        "rejected"
+        if not final_report.found_evidence
+        else "partial"
+        if conflicts
+        or not base_report.found_evidence
+        or (
+            final_report.statement
+            and any(c.status != "supported" for c in final_report.statement.claims)
+        )
+        else "accepted"
+    )
+    decisions_by_status: dict[VerificationStatus, WorkflowDecision] = {
+        "accepted": "accept",
+        "partial": "partial",
+        "rejected": "reject",
+    }
+    verification_decision = decisions_by_status[status]
+    trace.append(
+        WorkflowTraceEntry(
+            stage="verification",
+            decision=verification_decision,
+            evidence_pages=list(
+                dict.fromkeys(source.page_number for source in final_report.sources)
+            ),
+            reason=workflow.method,
+        )
+    )
+    log_research_trace(run_id, document.document_id, trace)
+    return ResearchAnswerResponse(
+        answer=workflow.answer,
+        statement=final_report.statement,
+        conflicts=conflicts,
+        found_evidence=workflow.found_evidence,
+        sources=workflow.sources,
+        method=workflow.method,
+        status=status,
+        run_id=run_id,
+        trace=trace,
+    )
 
 
 def _business_description(document: Document, question: str) -> ResearchAnswerResponse | None:
@@ -713,6 +757,7 @@ def research_reports(documents: list[Document], question: str) -> ResearchRespon
         methods.append(result.method)
         per_report_answers.append((document, result))
 
+    announce("Checking for contradictory figures")
     conflicts = find_same_company_conflicts(per_report_answers)
     pairwise_differences = []
     comparison_blockers = []

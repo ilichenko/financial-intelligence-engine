@@ -43,9 +43,9 @@ _GROSS_MARGIN_PERCENT_LABELS = {
 }
 _COST_LABELS = {"cost of sales", "total cost of sales"}
 _OPERATING_EXPENSE_LABELS = {"operating expenses", "total operating expenses"}
-_CURRENCY_RE = re.compile(r"[$€£¥]")
+_CURRENCY_RE = re.compile(r"[$€£¥]|\b(?:USD|CAD|AUD|EUR|GBP|JPY)\b", re.IGNORECASE)
 _SCALE_RE = re.compile(
-    r"^\s*[([]?\s*(?:[$€£¥]\s*)?(?:in\s+)?(millions?|thousands?|billions?)\b",
+    r"^\s*[([]?\s*(?:(?:[$€£¥]|USD|CAD|AUD|EUR|GBP|JPY)\s*)?(?:in\s+)?(millions?|thousands?|billions?)\b",
     re.IGNORECASE,
 )
 _PROFITABILITY_RE = re.compile(
@@ -99,7 +99,7 @@ def _metric_for_label(label: str) -> str | None:
         return "Revenue"
     if metric == "net income":
         return "Net income"
-    if normalized in _GROSS_MARGIN_LABELS:
+    if metric == "gross profit" or normalized in _GROSS_MARGIN_LABELS:
         return "Gross margin"
     if normalized in _GROSS_MARGIN_PERCENT_LABELS:
         return "Gross margin %"
@@ -144,7 +144,7 @@ def _unit_info(
     scale_match = _SCALE_RE.search(context)
     scale = scale_match.group(1).casefold().rstrip("s") if scale_match else None
     currency_match = _CURRENCY_RE.search(raw_value) or _CURRENCY_RE.search(context)
-    return (currency_match.group(0) if currency_match else None, scale)
+    return (currency_match.group(0).upper() if currency_match else None, scale)
 
 
 def _value_text(raw_value: str, currency: str | None, scale: str | None) -> str:
@@ -152,7 +152,7 @@ def _value_text(raw_value: str, currency: str | None, scale: str | None) -> str:
     if scale == "percentage_points":
         return value if "%" in value else f"{value} percentage points"
     if currency and not _CURRENCY_RE.search(value):
-        value = f"{currency}{value}"
+        value = f"{currency}{' ' if currency.isalpha() else ''}{value}"
     if scale:
         value = f"{value} {scale}"
     return value
@@ -214,6 +214,8 @@ def _collect_report_values(
             tables.append(percentage_table)
         for table_index, table in enumerate(tables, start=1):
             for row_index, row in enumerate(table.rows, start=1):
+                if row.section == "per_share":
+                    continue
                 metric = _metric_for_label(row.label)
                 if metric is None:
                     continue
@@ -270,6 +272,8 @@ def _cost_component_increases(
             if "Revenue" not in metrics or "Operating income" not in metrics:
                 continue
             for row_index, row in enumerate(table.rows, start=1):
+                if row.section == "per_share":
+                    continue
                 label = re.sub(r"\s*\.{2,}\s*$", "", " ".join(row.label.split()))
                 if (
                     not _COST_COMPONENT_RE.search(label)

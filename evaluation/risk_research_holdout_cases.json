@@ -1,0 +1,97 @@
+{
+  "name": "risk-research-source-holdout",
+  "status": "Five-case risk regression set across four issuers. It informed risk-prompt and fallback changes, so it is development data, not an independent holdout.",
+  "reports": {
+    "nvidia": "documents/independent_evaluation_2026-11-25/nvidia-fy2025-10k.pdf",
+    "amd": "documents/development/2026-11-24/amd-fy2025-10k.pdf",
+    "oracle": "documents/development/2026-11-24/oracle-fy2026-10k.pdf",
+    "qualcomm": "documents/independent_evaluation_2026-11-25/qualcomm-fy2025-10k.pdf"
+  },
+  "cases": [
+    {
+      "id": "nvidia-demand-and-supply-risks-fy2025",
+      "report": "nvidia",
+      "question": "What demand and supply risks does NVIDIA identify for manufacturing and components?",
+      "acceptable_citation_pages": [108, 109, 110],
+      "expected_risks": [
+        {
+          "name": "long lead times and supply-demand mismatches",
+          "answer_terms": ["lead time", "lead times", "mismatch", "mismatches", "demand"],
+          "evidence_terms": ["long manufacturing lead times", "uncertain supply and component availability", "mismatches between supply and demand", "extended lead times of more than 12 months"]
+        },
+        {
+          "name": "capacity commitments may not meet business needs",
+          "answer_terms": ["capacity", "supply", "commitment"],
+          "evidence_terms": ["unable to secure sufficient commitments for capacity", "address our business needs", "supply constraints", "component availability"]
+        }
+      ]
+    },
+    {
+      "id": "nvidia-product-defect-and-security-risks-fy2025",
+      "report": "nvidia",
+      "question": "What product defect and security vulnerability risks does NVIDIA describe?",
+      "acceptable_citation_pages": [111, 113],
+      "expected_risks": [
+        {
+          "name": "defects or failures in products and services",
+          "answer_terms": ["defect", "fail", "product"],
+          "evidence_terms": ["contain defects", "experience failures", "unsatisfactory performance", "error or defect in new products"]
+        },
+        {
+          "name": "security vulnerabilities and loss of data",
+          "answer_terms": ["security", "vulnerabil", "data"],
+          "evidence_terms": ["security vulnerabilities", "loss of data", "malicious software programs"]
+        }
+      ]
+    },
+    {
+      "id": "amd-ai-demand-and-data-center-capacity-risks-fy2025",
+      "report": "amd",
+      "question": "What demand and infrastructure risks does AMD identify for AI data-center products?",
+      "acceptable_citation_pages": [21],
+      "expected_risks": [
+        {
+          "name": "uncertain demand trajectory for generative AI products",
+          "answer_terms": ["demand", "unknown", "trajectory"],
+          "evidence_terms": ["near-term and long-term trajectory", "trajectory of such generative AI solutions is unknown", "timing of customer demand"]
+        },
+        {
+          "name": "customer data-center capacity, energy, or construction constraints",
+          "answer_terms": ["data center", "capacity", "energy", "construction delay"],
+          "evidence_terms": ["data center capacity or energy", "construction delays", "timing of customer demand", "material adverse effect on our business"]
+        }
+      ]
+    },
+    {
+      "id": "oracle-data-center-capacity-risks-fy2026",
+      "report": "oracle",
+      "question": "What data-center capacity risks does Oracle identify?",
+      "acceptable_citation_pages": [17, 20],
+      "expected_risks": [
+        {
+          "name": "inability to secure capacity at affordable rates or plan infrastructure needs",
+          "answer_terms": ["capacity", "affordable", "infrastructure", "profitability"],
+          "evidence_terms": ["unable to secure data center capacity at affordable rates", "accurately plan for and manage our infrastructure capacity requirements", "profitability may decline"]
+        }
+      ]
+    },
+    {
+      "id": "qualcomm-supplier-and-manufacturing-risks-fy2025",
+      "report": "qualcomm",
+      "question": "What risks does Qualcomm identify from its limited number of third-party suppliers and suppliers' capacity allocation?",
+      "acceptable_citation_pages": [20, 21],
+      "expected_risks": [
+        {
+          "name": "dependence on a limited number of third-party suppliers",
+          "answer_terms": ["limited number", "third-party supplier", "foundry"],
+          "evidence_terms": ["limited number of third-party suppliers", "rely on third-party suppliers", "limited number of such third-party suppliers"]
+        },
+        {
+          "name": "capacity allocation and production constraints",
+          "answer_terms": ["capacity", "allocate", "manufacturing", "supply"],
+          "evidence_terms": ["long-term capacity commitments", "allocate raw materials and manufacturing capacity", "reducing or limiting capacity to manufacture", "allocate adequate manufacturing, assembly or test capacity"]
+        }
+      ]
+    }
+  ]
+}

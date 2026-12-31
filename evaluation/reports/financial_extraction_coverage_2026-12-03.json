@@ -1,0 +1,1586 @@
+{
+  "created": "2026-12-03",
+  "scope": "Standalone positioned-table answerer compared with 60 labeled numeric cases. The per-case categories distinguish standard statement lookups from note, KPI, derived, and composite questions that may need other extractors. This is not an end-to-end app accuracy score.",
+  "case_count": 60,
+  "passed": 44,
+  "coverage": 0.7333333333333333,
+  "classification_categories": {
+    "financial_statement": {
+      "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+      "expected_path": "Positioned financial-table row and period lookup."
+    },
+    "revenue_breakdown_or_note": {
+      "description": "Revenue split, deferred-revenue disclosure, or other note-level revenue detail rather than a standard statement row.",
+      "expected_path": "Note or disaggregation table extraction with its own units and periods."
+    },
+    "operating_metric_or_segment_table": {
+      "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+      "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler."
+    },
+    "derived_metric": {
+      "description": "A derived ratio or share, either explicitly disclosed or calculated from component facts.",
+      "expected_path": "Find an explicitly disclosed figure or extract component facts, calculate, and verify."
+    },
+    "narrative_or_composite": {
+      "description": "A multi-part explanation assembled from narrative disclosures and more than one reported measure.",
+      "expected_path": "Retrieve relevant narrative evidence and verify each measure and claim separately."
+    }
+  },
+  "classification_summary": {
+    "financial_statement": {
+      "case_count": 44,
+      "passed": 44,
+      "failure_reasons": {},
+      "pass_rate": 1.0
+    },
+    "revenue_breakdown_or_note": {
+      "case_count": 5,
+      "passed": 0,
+      "failure_reasons": {
+        "no_positioned_table_answer": 5
+      },
+      "pass_rate": 0.0
+    },
+    "operating_metric_or_segment_table": {
+      "case_count": 9,
+      "passed": 0,
+      "failure_reasons": {
+        "no_positioned_table_answer": 8,
+        "missing_or_wrong_expected_value": 1
+      },
+      "pass_rate": 0.0
+    },
+    "narrative_or_composite": {
+      "case_count": 1,
+      "passed": 0,
+      "failure_reasons": {
+        "no_positioned_table_answer": 1
+      },
+      "pass_rate": 0.0
+    },
+    "derived_metric": {
+      "case_count": 1,
+      "passed": 0,
+      "failure_reasons": {
+        "missing_or_wrong_expected_value": 1,
+        "citation_outside_labeled_pages": 1
+      },
+      "pass_rate": 0.0
+    }
+  },
+  "reports": [
+    {
+      "company": "Lowe's",
+      "dataset": "independent_lowes_holdout_2026-11-22.json",
+      "pdf": "lowes-fy2025-annual-report.pdf",
+      "numeric_case_count": 20,
+      "passed": 11,
+      "classification_summary": {
+        "financial_statement": {
+          "case_count": 11,
+          "passed": 11,
+          "failure_reasons": {},
+          "pass_rate": 1.0
+        },
+        "revenue_breakdown_or_note": {
+          "case_count": 2,
+          "passed": 0,
+          "failure_reasons": {
+            "no_positioned_table_answer": 2
+          },
+          "pass_rate": 0.0
+        },
+        "operating_metric_or_segment_table": {
+          "case_count": 6,
+          "passed": 0,
+          "failure_reasons": {
+            "no_positioned_table_answer": 5,
+            "missing_or_wrong_expected_value": 1
+          },
+          "pass_rate": 0.0
+        },
+        "narrative_or_composite": {
+          "case_count": 1,
+          "passed": 0,
+          "failure_reasons": {
+            "no_positioned_table_answer": 1
+          },
+          "pass_rate": 0.0
+        }
+      },
+      "cases": [
+        {
+          "case_id": "lowes-net-sales",
+          "question": "How much were Lowe's net sales in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net sales was $86,286 million in fiscal 2025 and $83,674 million in fiscal 2024.",
+          "expected_values": [
+            "83674",
+            "86286"
+          ],
+          "matched_values": [
+            "83674",
+            "86286"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            36,
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-net-earnings",
+          "question": "What were Lowe's net earnings in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net earnings was $6,654 million in fiscal 2025 and $6,957 million in fiscal 2024.",
+          "expected_values": [
+            "6654",
+            "6957"
+          ],
+          "matched_values": [
+            "6654",
+            "6957"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            36,
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-diluted-eps",
+          "question": "What was diluted earnings per share in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Diluted earnings per common share was $11.85 per share in fiscal 2025 and $12.23 per share in fiscal 2024.",
+          "expected_values": [
+            "11.85",
+            "12.23"
+          ],
+          "matched_values": [
+            "11.85",
+            "12.23"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            36,
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-operating-income",
+          "question": "How much consolidated operating income did Lowe's report in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Operating income was 10,153 million in fiscal 2025 and 10,466 million in fiscal 2024.",
+          "expected_values": [
+            "10153",
+            "10466"
+          ],
+          "matched_values": [
+            "10153",
+            "10466"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-gross-margin",
+          "question": "What was Lowe's gross margin as a percentage of sales in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Gross margin was 33.48% in fiscal 2025 and 33.32% in fiscal 2024.",
+          "expected_values": [
+            "33.32",
+            "33.48"
+          ],
+          "matched_values": [
+            "33.32",
+            "33.48"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-sga-expense",
+          "question": "What was consolidated selling, general and administrative expense in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Selling, general and administrative was 16,791 million in fiscal 2025 and 15,682 million in fiscal 2024.",
+          "expected_values": [
+            "15682",
+            "16791"
+          ],
+          "matched_values": [
+            "15682",
+            "16791"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-operating-cash-flow",
+          "question": "How much net cash did Lowe's provide from operating activities in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net cash provided by operating activities was 9,864 million in fiscal 2025 and 9,625 million in fiscal 2024.",
+          "expected_values": [
+            "9625",
+            "9864"
+          ],
+          "matched_values": [
+            "9625",
+            "9864"
+          ],
+          "cited_pages": [
+            53
+          ],
+          "acceptable_pages": [
+            36,
+            53
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-capital-expenditures",
+          "question": "How much did Lowe's spend on capital expenditures in fiscal 2025?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Capital expenditures was (2,213) million in fiscal 2025.",
+          "expected_values": [
+            "2213"
+          ],
+          "matched_values": [
+            "2213"
+          ],
+          "cited_pages": [
+            53
+          ],
+          "acceptable_pages": [
+            36,
+            53
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-investing-cash-flow",
+          "question": "How much net cash was used in investing activities in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net cash used in investing activities was (12,264) million in fiscal 2025 and (1,738) million in fiscal 2024.",
+          "expected_values": [
+            "12264",
+            "1738"
+          ],
+          "matched_values": [
+            "12264",
+            "1738"
+          ],
+          "cited_pages": [
+            53
+          ],
+          "acceptable_pages": [
+            53
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-total-assets",
+          "question": "What were Lowe's total assets at January 30, 2026 and January 31, 2025?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Total assets was $54,144 million in fiscal 2026 and $43,102 million in fiscal 2025.",
+          "expected_values": [
+            "43102",
+            "54144"
+          ],
+          "matched_values": [
+            "43102",
+            "54144"
+          ],
+          "cited_pages": [
+            51
+          ],
+          "acceptable_pages": [
+            51
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-current-assets-liabilities",
+          "question": "At January 30, 2026, what were total current assets and total current liabilities?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "The retrieved tables report conflicting values for Total current assets: 2026: 20,955 (million; page 51) versus 19,463 (million; page 51). Check the cited table rows before relying on either value.",
+          "expected_values": [
+            "19463",
+            "20955"
+          ],
+          "matched_values": [
+            "19463",
+            "20955"
+          ],
+          "cited_pages": [
+            51,
+            51
+          ],
+          "acceptable_pages": [
+            51
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "lowes-source-revenue",
+          "question": "How much revenue came from products, services, and other sources in fiscal 2025?",
+          "category": "revenue_breakdown_or_note",
+          "description": "Revenue split, deferred-revenue disclosure, or other note-level revenue detail rather than a standard statement row.",
+          "expected_path": "Note or disaggregation table extraction with its own units and periods.",
+          "answer": null,
+          "expected_values": [
+            "1392",
+            "2542",
+            "82352"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            62
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-largest-merchandise-division",
+          "question": "Which merchandise division had the most sales in fiscal 2025, and what were its sales?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "31527"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            63
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-geographic-sales",
+          "question": "What were Lowe's sales in the United States and Canada in fiscal 2025?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": "United States was $86,225 million in fiscal 2025.",
+          "expected_values": [
+            "61",
+            "86225"
+          ],
+          "matched_values": [
+            "86225"
+          ],
+          "cited_pages": [
+            63
+          ],
+          "acceptable_pages": [
+            63
+          ],
+          "failure_reasons": [
+            "missing_or_wrong_expected_value"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-roic",
+          "question": "What was Lowe's return on invested capital in fiscal 2025 and fiscal 2024?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "26.1",
+            "32.0"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            40
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-store-count",
+          "question": "How many Lowe's stores and outlets operated in the United States as of January 30, 2026?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "1759"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            13,
+            31,
+            54
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-texas-stores",
+          "question": "How many Lowe's stores were located in Texas as of January 30, 2026?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "151"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            31
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-comparable-sales-drivers",
+          "question": "How did comparable sales, comparable average ticket, and comparable customer transactions change in fiscal 2025?",
+          "category": "narrative_or_composite",
+          "description": "A multi-part explanation assembled from narrative disclosures and more than one reported measure.",
+          "expected_path": "Retrieve relevant narrative evidence and verify each measure and claim separately.",
+          "answer": null,
+          "expected_values": [
+            "0.2",
+            "2.8",
+            "3.0"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            36,
+            38
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-protection-plan-revenue",
+          "question": "How much Lowe's protection-plan deferred revenue was recognized into sales in fiscal 2025?",
+          "category": "revenue_breakdown_or_note",
+          "description": "Revenue split, deferred-revenue disclosure, or other note-level revenue detail rather than a standard statement row.",
+          "expected_path": "Note or disaggregation table extraction with its own units and periods.",
+          "answer": null,
+          "expected_values": [
+            "580"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            62
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "lowes-quarterly-comparable-sales",
+          "question": "What were the reported comparable-sales changes for Lowe's four fiscal 2025 quarters?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "0.4",
+            "1.1",
+            "1.3",
+            "1.7"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            38
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "company": "Starbucks",
+      "dataset": "independent_starbucks_holdout_2026-11-22.json",
+      "pdf": "starbucks-fy2025-annual-report.pdf",
+      "numeric_case_count": 20,
+      "passed": 14,
+      "classification_summary": {
+        "financial_statement": {
+          "case_count": 14,
+          "passed": 14,
+          "failure_reasons": {},
+          "pass_rate": 1.0
+        },
+        "revenue_breakdown_or_note": {
+          "case_count": 3,
+          "passed": 0,
+          "failure_reasons": {
+            "no_positioned_table_answer": 3
+          },
+          "pass_rate": 0.0
+        },
+        "operating_metric_or_segment_table": {
+          "case_count": 2,
+          "passed": 0,
+          "failure_reasons": {
+            "no_positioned_table_answer": 2
+          },
+          "pass_rate": 0.0
+        },
+        "derived_metric": {
+          "case_count": 1,
+          "passed": 0,
+          "failure_reasons": {
+            "missing_or_wrong_expected_value": 1,
+            "citation_outside_labeled_pages": 1
+          },
+          "pass_rate": 0.0
+        }
+      },
+      "cases": [
+        {
+          "case_id": "starbucks-net-revenues",
+          "question": "What were Starbucks' total net revenues in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Total net revenues was 37,184.4 million in fiscal 2025 and 36,176.2 million in fiscal 2024.",
+          "expected_values": [
+            "36176.2",
+            "37184.4"
+          ],
+          "matched_values": [
+            "36176.2",
+            "37184.4"
+          ],
+          "cited_pages": [
+            47
+          ],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-company-operated-revenue",
+          "question": "How much revenue came from company-operated stores in fiscal 2025 and fiscal 2024?",
+          "category": "revenue_breakdown_or_note",
+          "description": "Revenue split, deferred-revenue disclosure, or other note-level revenue detail rather than a standard statement row.",
+          "expected_path": "Note or disaggregation table extraction with its own units and periods.",
+          "answer": null,
+          "expected_values": [
+            "29765.9",
+            "30744.8"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "starbucks-licensed-store-revenue",
+          "question": "What were Starbucks' licensed-store revenues in fiscal 2025 and fiscal 2024?",
+          "category": "revenue_breakdown_or_note",
+          "description": "Revenue split, deferred-revenue disclosure, or other note-level revenue detail rather than a standard statement row.",
+          "expected_path": "Note or disaggregation table extraction with its own units and periods.",
+          "answer": null,
+          "expected_values": [
+            "4350.4",
+            "4505.1"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "starbucks-other-revenue",
+          "question": "How much other revenue did Starbucks report in fiscal 2025 and fiscal 2024?",
+          "category": "revenue_breakdown_or_note",
+          "description": "Revenue split, deferred-revenue disclosure, or other note-level revenue detail rather than a standard statement row.",
+          "expected_path": "Note or disaggregation table extraction with its own units and periods.",
+          "answer": null,
+          "expected_values": [
+            "1905.2",
+            "2089.2"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "starbucks-product-distribution-costs",
+          "question": "What were Starbucks' product and distribution costs in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Product and distribution costs was 11,658.2 million in fiscal 2025 and 11,180.6 million in fiscal 2024.",
+          "expected_values": [
+            "11180.6",
+            "11658.2"
+          ],
+          "matched_values": [
+            "11180.6",
+            "11658.2"
+          ],
+          "cited_pages": [
+            47
+          ],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-store-operating-expenses",
+          "question": "How much did Starbucks report in store operating expenses in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Store operating expenses was 17,058.9 million in fiscal 2025 and 15,286.5 million in fiscal 2024.",
+          "expected_values": [
+            "15286.5",
+            "17058.9"
+          ],
+          "matched_values": [
+            "15286.5",
+            "17058.9"
+          ],
+          "cited_pages": [
+            47
+          ],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-operating-income",
+          "question": "What was Starbucks' operating income in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Operating income was 2,936.6 million in fiscal 2025 and 5,408.8 million in fiscal 2024.",
+          "expected_values": [
+            "2936.6",
+            "5408.8"
+          ],
+          "matched_values": [
+            "2936.6",
+            "5408.8"
+          ],
+          "cited_pages": [
+            47
+          ],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-net-earnings",
+          "question": "What were net earnings attributable to Starbucks in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net earnings attributable to Starbucks was $1,856.4 million in fiscal 2025 and $3,760.9 million in fiscal 2024.",
+          "expected_values": [
+            "1856.4",
+            "3760.9"
+          ],
+          "matched_values": [
+            "1856.4",
+            "3760.9"
+          ],
+          "cited_pages": [
+            47
+          ],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-diluted-eps",
+          "question": "What was Starbucks' diluted earnings per share in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Earnings per share – diluted was $1.63 per share in fiscal 2025 and $3.31 per share in fiscal 2024.",
+          "expected_values": [
+            "1.63",
+            "3.31"
+          ],
+          "matched_values": [
+            "1.63",
+            "3.31"
+          ],
+          "cited_pages": [
+            47
+          ],
+          "acceptable_pages": [
+            47
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-total-current-assets",
+          "question": "What were Starbucks' total current assets at September 28, 2025 and September 29, 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Total current assets was 7,382.3 million in fiscal 2025 and 6,847.4 million in fiscal 2024.",
+          "expected_values": [
+            "6847.4",
+            "7382.3"
+          ],
+          "matched_values": [
+            "6847.4",
+            "7382.3"
+          ],
+          "cited_pages": [
+            49
+          ],
+          "acceptable_pages": [
+            49
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-total-current-liabilities",
+          "question": "What were Starbucks' total current liabilities at September 28, 2025 and September 29, 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Total current liabilities was 10,210.4 million in fiscal 2025 and 9,070.0 million in fiscal 2024.",
+          "expected_values": [
+            "10210.4",
+            "9070.0"
+          ],
+          "matched_values": [
+            "10210.4",
+            "9070.0"
+          ],
+          "cited_pages": [
+            49
+          ],
+          "acceptable_pages": [
+            49
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-total-assets",
+          "question": "What were Starbucks' total assets at September 28, 2025 and September 29, 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "TOTAL ASSETS was $32,019.7 million in fiscal 2025 and $31,339.3 million in fiscal 2024.",
+          "expected_values": [
+            "31339.3",
+            "32019.7"
+          ],
+          "matched_values": [
+            "31339.3",
+            "32019.7"
+          ],
+          "cited_pages": [
+            49
+          ],
+          "acceptable_pages": [
+            49
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-cash-cash-equivalents",
+          "question": "How much cash and cash equivalents did Starbucks have at September 28, 2025 and September 29, 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Cash and cash equivalents was $3,219.8 million in fiscal 2025 and $3,286.2 million in fiscal 2024.",
+          "expected_values": [
+            "3219.8",
+            "3286.2"
+          ],
+          "matched_values": [
+            "3219.8",
+            "3286.2"
+          ],
+          "cited_pages": [
+            49
+          ],
+          "acceptable_pages": [
+            49
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-operating-cash-flow",
+          "question": "How much net cash did Starbucks provide from operating activities in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net cash provided by operating activities was 4,747.5 million in fiscal 2025 and 6,095.6 million in fiscal 2024.",
+          "expected_values": [
+            "4747.5",
+            "6095.6"
+          ],
+          "matched_values": [
+            "4747.5",
+            "6095.6"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-capital-expenditures",
+          "question": "How much did Starbucks add to property, plant and equipment in fiscal 2025?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Additions to property, plant and equipment was (2,305.5) million in fiscal 2025.",
+          "expected_values": [
+            "2305.5"
+          ],
+          "matched_values": [
+            "2305.5"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-investing-cash-flow",
+          "question": "What was Starbucks' net cash used in investing activities in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net cash used in investing activities was (2,485.4) million in fiscal 2025 and (2,699.2) million in fiscal 2024.",
+          "expected_values": [
+            "2485.4",
+            "2699.2"
+          ],
+          "matched_values": [
+            "2485.4",
+            "2699.2"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-cash-dividends-paid",
+          "question": "How much cash did Starbucks pay in dividends in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Cash dividends paid was (2,771.4) million in fiscal 2025 and (2,585.0) million in fiscal 2024.",
+          "expected_values": [
+            "2585.0",
+            "2771.4"
+          ],
+          "matched_values": [
+            "2585.0",
+            "2771.4"
+          ],
+          "cited_pages": [
+            50
+          ],
+          "acceptable_pages": [
+            50
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "starbucks-global-store-count",
+          "question": "How many Starbucks stores were there worldwide at September 28, 2025, split between company-operated and licensed stores?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "19476",
+            "21514",
+            "40990"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            11
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "starbucks-segment-store-count",
+          "question": "How many stores were in Starbucks' North America and International segments at September 28, 2025?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "18311",
+            "22679"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            11
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        },
+        {
+          "case_id": "starbucks-company-operated-revenue-share",
+          "question": "What share of Starbucks' total net revenues came from company-operated stores in fiscal 2025?",
+          "category": "derived_metric",
+          "description": "A derived ratio or share, either explicitly disclosed or calculated from component facts.",
+          "expected_path": "Find an explicitly disclosed figure or extract component facts, calculate, and verify.",
+          "answer": "Total net revenues was 37,184.4 million in fiscal 2025.",
+          "expected_values": [
+            "83"
+          ],
+          "matched_values": [],
+          "cited_pages": [
+            47
+          ],
+          "acceptable_pages": [
+            11
+          ],
+          "failure_reasons": [
+            "missing_or_wrong_expected_value",
+            "citation_outside_labeled_pages"
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "company": "Target",
+      "dataset": "independent_target_holdout_2026-11-22.json",
+      "pdf": "target-fy2025-annual-report.pdf",
+      "numeric_case_count": 20,
+      "passed": 19,
+      "classification_summary": {
+        "financial_statement": {
+          "case_count": 19,
+          "passed": 19,
+          "failure_reasons": {},
+          "pass_rate": 1.0
+        },
+        "operating_metric_or_segment_table": {
+          "case_count": 1,
+          "passed": 0,
+          "failure_reasons": {
+            "no_positioned_table_answer": 1
+          },
+          "pass_rate": 0.0
+        }
+      },
+      "cases": [
+        {
+          "case_id": "target-net-sales",
+          "question": "What were Target's net sales in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net Sales was $104,780 million in fiscal 2025 and $106,566 million in fiscal 2024.",
+          "expected_values": [
+            "104780",
+            "106566"
+          ],
+          "matched_values": [
+            "104780",
+            "106566"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-cost-of-sales",
+          "question": "What was Target's cost of sales in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Cost of sales was 75,511 million in fiscal 2025 and 76,502 million in fiscal 2024.",
+          "expected_values": [
+            "75511",
+            "76502"
+          ],
+          "matched_values": [
+            "75511",
+            "76502"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-sga-expenses",
+          "question": "How much did Target report in selling, general and administrative expenses in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Selling, general and administrative expenses was 21,535 million in fiscal 2025 and 21,969 million in fiscal 2024.",
+          "expected_values": [
+            "21535",
+            "21969"
+          ],
+          "matched_values": [
+            "21535",
+            "21969"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-depreciation-amortization",
+          "question": "What were Target's depreciation and amortization expenses in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Depreciation and amortization was 2,617 million in fiscal 2025 and 2,529 million in fiscal 2024.",
+          "expected_values": [
+            "2529",
+            "2617"
+          ],
+          "matched_values": [
+            "2529",
+            "2617"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-operating-income",
+          "question": "What was Target's operating income in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Operating income was 5,117 million in fiscal 2025 and 5,566 million in fiscal 2024.",
+          "expected_values": [
+            "5117",
+            "5566"
+          ],
+          "matched_values": [
+            "5117",
+            "5566"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-net-interest-expense",
+          "question": "What was Target's net interest expense in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net interest expense was 445 million in fiscal 2025 and 411 million in fiscal 2024.",
+          "expected_values": [
+            "411",
+            "445"
+          ],
+          "matched_values": [
+            "411",
+            "445"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-net-earnings",
+          "question": "What were Target's net earnings in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net earnings was $3,705 million in fiscal 2025 and $4,091 million in fiscal 2024.",
+          "expected_values": [
+            "3705",
+            "4091"
+          ],
+          "matched_values": [
+            "3705",
+            "4091"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-diluted-eps",
+          "question": "What was Target's diluted earnings per share in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Diluted earnings per share was $8.13 per share in fiscal 2025 and $8.86 per share in fiscal 2024.",
+          "expected_values": [
+            "8.13",
+            "8.86"
+          ],
+          "matched_values": [
+            "8.13",
+            "8.86"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-cash-dividends-declared",
+          "question": "What cash dividends per share did Target declare in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Cash dividends declared was $4.54 million in fiscal 2025 and $4.46 million in fiscal 2024.",
+          "expected_values": [
+            "4.46",
+            "4.54"
+          ],
+          "matched_values": [
+            "4.46",
+            "4.54"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-total-assets",
+          "question": "What were Target's total assets in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Total assets was $59,490 million in fiscal 2025 and $57,769 million in fiscal 2024.",
+          "expected_values": [
+            "57769",
+            "59490"
+          ],
+          "matched_values": [
+            "57769",
+            "59490"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-long-term-debt",
+          "question": "What was Target's long-term debt and other borrowings, including the current portion, in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Long-term debt and other borrowings, including current portion was $16,456 million in fiscal 2025 and $15,940 million in fiscal 2024.",
+          "expected_values": [
+            "15940",
+            "16456"
+          ],
+          "matched_values": [
+            "15940",
+            "16456"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-short-term-investments",
+          "question": "What were Target's short-term investments in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Less: Short-term investments was 4,611 million in fiscal 2025 and 3,893 million in fiscal 2024.",
+          "expected_values": [
+            "3893",
+            "4611"
+          ],
+          "matched_values": [
+            "3893",
+            "4611"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-net-debt",
+          "question": "What was Target's net debt in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Net debt was $11,845 million in fiscal 2025 and $12,047 million in fiscal 2024.",
+          "expected_values": [
+            "11845",
+            "12047"
+          ],
+          "matched_values": [
+            "11845",
+            "12047"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-shareholders-investment",
+          "question": "What was Target's shareholders' investment in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Shareholders’ investment was $16,165 million in fiscal 2025 and $14,666 million in fiscal 2024.",
+          "expected_values": [
+            "14666",
+            "16165"
+          ],
+          "matched_values": [
+            "14666",
+            "16165"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-comparable-sales-change",
+          "question": "What was Target's comparable sales change in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Comparable sales change was (2.6)% in fiscal 2025 and 0.1% in fiscal 2024.",
+          "expected_values": [
+            "0.1",
+            "2.6"
+          ],
+          "matched_values": [
+            "0.1",
+            "2.6"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-gross-margin",
+          "question": "What was Target's gross margin as a percentage of net sales in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Gross margin was 27.9% in fiscal 2025 and 28.2% in fiscal 2024.",
+          "expected_values": [
+            "27.9",
+            "28.2"
+          ],
+          "matched_values": [
+            "27.9",
+            "28.2"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-operating-income-margin",
+          "question": "What was Target's operating income margin as a percentage of net sales in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Operating income margin was 4.9% in fiscal 2025 and 5.2% in fiscal 2024.",
+          "expected_values": [
+            "4.9",
+            "5.2"
+          ],
+          "matched_values": [
+            "4.9",
+            "5.2"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-operating-cash-flow",
+          "question": "How much operating cash flow did Target report in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Operating cash flow was $6,562 million in fiscal 2025 and $7,367 million in fiscal 2024.",
+          "expected_values": [
+            "6562",
+            "7367"
+          ],
+          "matched_values": [
+            "6562",
+            "7367"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-capital-expenditures",
+          "question": "What were Target's capital expenditures in fiscal 2025 and fiscal 2024?",
+          "category": "financial_statement",
+          "description": "A reported line item or ratio in an income statement, balance sheet, cash-flow statement, or multi-year financial summary.",
+          "expected_path": "Positioned financial-table row and period lookup.",
+          "answer": "Capital expenditures was $3,727 million in fiscal 2025 and $2,891 million in fiscal 2024.",
+          "expected_values": [
+            "2891",
+            "3727"
+          ],
+          "matched_values": [
+            "2891",
+            "3727"
+          ],
+          "cited_pages": [
+            6
+          ],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [],
+          "passed": true
+        },
+        {
+          "case_id": "target-total-store-count",
+          "question": "How many stores did Target have at the end of fiscal 2025 and fiscal 2024?",
+          "category": "operating_metric_or_segment_table",
+          "description": "Store, geographic, segment, return, or comparable-sales metric reported outside the standard financial statements.",
+          "expected_path": "Issuer KPI, segment, or geographic-table extraction; some questions need a specialized metric handler.",
+          "answer": null,
+          "expected_values": [
+            "1978",
+            "1995"
+          ],
+          "matched_values": [],
+          "cited_pages": [],
+          "acceptable_pages": [
+            6
+          ],
+          "failure_reasons": [
+            "no_positioned_table_answer"
+          ],
+          "passed": false
+        }
+      ]
+    }
+  ]
+}

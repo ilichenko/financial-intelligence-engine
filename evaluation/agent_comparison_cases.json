@@ -1,0 +1,18 @@
+{
+  "description": "Development comparison set. Cisco and NVIDIA filings were used in earlier work, so results are not an independent holdout.",
+  "reports": {
+    "cisco": "documents/independent_evaluation_2026-11-25/cisco-fy2025-10k.pdf",
+    "nvidia": "documents/independent_evaluation_2026-11-25/nvidia-fy2025-10k.pdf"
+  },
+  "cases": [
+    {"id":"cisco-profit", "report":"cisco", "question":"How has profitability changed?", "groups":[["2,851"],["1,962"],["421"],["140"]], "pages":[48,75], "tool":"analyze_profitability"},
+    {"id":"cisco-costs", "report":"cisco", "question":"Which operating expenses increased the most?", "groups":[["research and development"],["1,317"],["sales and marketing"],["602"]], "pages":[48,75], "tool":"analyze_profitability"},
+    {"id":"nvidia-assets", "report":"nvidia", "question":"What were total assets in the latest reported fiscal year?", "groups":[["111,601"]], "pages":[146], "tool":"answer_report_question"},
+    {"id":"nvidia-rd", "report":"nvidia", "question":"What were research and development expenses in the latest reported fiscal year?", "groups":[["12,914"]], "pages":[144], "tool":"answer_report_question"},
+    {"id":"nvidia-income", "report":"nvidia", "question":"What was net income in fiscal 2025?", "groups":[["72,880"]], "pages":[144,148], "tool":"answer_report_question"},
+    {"id":"nvidia-supply-risk", "report":"nvidia", "question":"What demand and supply risks does NVIDIA identify for manufacturing and components?", "groups":[["lead time","mismatch","demand"],["capacity","supply","commitment"]], "pages":[108,109,110], "tool":"answer_report_question"},
+    {"id":"nvidia-defect-risk", "report":"nvidia", "question":"What product defect and security vulnerability risks does NVIDIA describe?", "groups":[["defect","failure"],["security","vulnerability","loss of data"]], "pages":[111,113], "tool":"answer_report_question"},
+    {"id":"nvidia-missing-year", "report":"nvidia", "question":"What was NVIDIA's net income in fiscal 2040?", "groups":[], "pages":[], "answerable":false, "tool":"answer_report_question"},
+    {"id":"nvidia-manufacturing-exploration", "report":"nvidia", "question":"How does NVIDIA describe its manufacturing arrangements?", "groups":[["foundries","foundry"],["manufacturing","manufacture"]], "pages":[11], "tool":"answer_report_question"}
+  ]
+}
